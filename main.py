@@ -46,3 +46,54 @@ class ChessGame:
         self._dt = 0.0
         self._last_move = None  # Track last move for animation
         self._mouse_pos = None  # Track mouse position for hover effects
+
+    def run(self):
+        """Main game loop."""
+        # If player is playing as Black, let AI make the first move
+        if self._game.player_color == PieceColor.BLACK and not self._game.is_game_over():
+            pygame.time.wait(500)  # Small delay
+            self._game.make_ai_move()
+
+        while self._running:
+            # Calculate delta time in seconds
+            self._dt = self._clock.tick(FPS) / 1000.0
+
+            self._handle_events()
+            self._update()
+            self._render()
+
+        self._quit()
+
+    def _handle_events(self):
+        """Handle Pygame events."""
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self._running = False
+
+            elif event.type == pygame.KEYDOWN:
+                self._handle_keyboard(event)
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:  # Left click
+                    # Check if button was clicked first
+                    button_action = self._renderer.handle_button_click(event.pos)
+                    if button_action:
+                        self._handle_button_action(button_action)
+                    else:
+                        self._handle_mouse_click(event.pos)
+
+            elif event.type == pygame.MOUSEMOTION:
+                # Track mouse position for hover effects
+                self._mouse_pos = event.pos
+
+    def _handle_button_action(self, action: str):
+        """
+        Handle button actions from UI.
+
+        Args:
+            action: Action string from button click
+        """
+        if action == 'difficulty_easy':
+            self._game.ai.difficulty = Difficulty.EASY
+            print("AI Difficulty set to EASY")
+        elif action == 'difficulty_medium':
