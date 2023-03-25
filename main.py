@@ -97,3 +97,51 @@ class ChessGame:
             self._game.ai.difficulty = Difficulty.EASY
             print("AI Difficulty set to EASY")
         elif action == 'difficulty_medium':
+            self._game.ai.difficulty = Difficulty.MEDIUM
+            print("AI Difficulty set to MEDIUM")
+        elif action == 'difficulty_hard':
+            self._game.ai.difficulty = Difficulty.HARD
+            print("AI Difficulty set to HARD")
+        elif action == 'reset':
+            self._game.reset()
+            print("Game reset")
+            # If player is Black, AI should make first move
+            if self._game.player_color == PieceColor.BLACK:
+                pygame.time.wait(500)
+                self._game.make_ai_move()
+        elif action == 'flip':
+            new_color = self._game.player_color.opposite()
+            self._game.reset(player_color=new_color)
+            print(f"Playing as {'White' if new_color == PieceColor.WHITE else 'Black'}")
+            # If player is now Black, AI (White) should make first move
+            if new_color == PieceColor.BLACK:
+                pygame.time.wait(500)
+                self._game.make_ai_move()
+
+    def _handle_keyboard(self, event):
+        """
+        Handle keyboard input.
+
+        Args:
+            event: The keyboard event
+        """
+        # Restart game
+        if event.key == pygame.K_r:
+            self._game.reset()
+
+        # Quit game
+        elif event.key == pygame.K_q or event.key == pygame.K_ESCAPE:
+            self._running = False
+
+        # Change difficulty
+        elif event.key == pygame.K_1:
+            self._game.ai.difficulty = Difficulty.EASY
+            print("AI Difficulty set to EASY")
+
+        elif event.key == pygame.K_2:
+            self._game.ai.difficulty = Difficulty.MEDIUM
+            print("AI Difficulty set to MEDIUM")
+
+        elif event.key == pygame.K_3:
+            self._game.ai.difficulty = Difficulty.HARD
+            print("AI Difficulty set to HARD")
