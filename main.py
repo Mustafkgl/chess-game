@@ -145,3 +145,54 @@ class ChessGame:
         elif event.key == pygame.K_3:
             self._game.ai.difficulty = Difficulty.HARD
             print("AI Difficulty set to HARD")
+
+        # Flip board (change player color)
+        elif event.key == pygame.K_f:
+            new_color = self._game.player_color.opposite()
+            self._game.reset(player_color=new_color)
+            print(f"Playing as {'White' if new_color == PieceColor.WHITE else 'Black'}")
+
+        # Handle pawn promotion selection
+        elif self._promotion_pending:
+            promotion_type = None
+            if event.key == pygame.K_q:
+                promotion_type = PieceType.QUEEN
+            elif event.key == pygame.K_r:
+                promotion_type = PieceType.ROOK
+            elif event.key == pygame.K_b:
+                promotion_type = PieceType.BISHOP
+            elif event.key == pygame.K_n or event.key == pygame.K_k:
+                promotion_type = PieceType.KNIGHT
+
+            if promotion_type and self._promotion_move:
+                row, col = self._promotion_move
+                self._game.make_move(row, col, promotion_type)
+                self._promotion_pending = False
+                self._promotion_move = None
+
+    def _handle_mouse_click(self, pos):
+        """
+        Handle mouse click events.
+
+        Args:
+            pos: Mouse position (x, y)
+        """
+        if self._promotion_pending:
+            return  # Wait for promotion selection
+
+        # Get square coordinates
+        square = self._renderer.get_square_from_mouse(pos)
+        if not square:
+            return
+
+        row, col = square
+
+        # Only allow player interaction on their turn and if game is not over
+        if not self._game.is_player_turn() or self._game.is_game_over():
+            return
+
+        # If a piece is already selected, try to move it
+        if self._game.selected_piece:
+            # Check if this is a pawn promotion move
+            piece = self._game.selected_piece
+            if piece.piece_type == PieceType.PAWN and (row, col) in self._game.valid_moves:
