@@ -196,3 +196,52 @@ class ChessGame:
             # Check if this is a pawn promotion move
             piece = self._game.selected_piece
             if piece.piece_type == PieceType.PAWN and (row, col) in self._game.valid_moves:
+                if (piece.color == PieceColor.WHITE and row == 0) or \
+                   (piece.color == PieceColor.BLACK and row == 7):
+                    # Pawn promotion - show selection prompt
+                    self._promotion_pending = True
+                    self._promotion_move = (row, col)
+                    print("Pawn promotion! Press Q (Queen), R (Rook), B (Bishop), or N (Knight)")
+                    return
+
+            # Check if this will be a capture BEFORE making the move
+            target_piece = self._game.board.get_piece(row, col)
+            is_capture = target_piece is not None and target_piece.color != piece.color
+
+            # Store original position before move
+            from_pos = piece.position
+
+            # Try to make the move
+            if self._game.make_move(row, col):
+                # Move successful - trigger animation
+                to_pos = (row, col)
+
+                # Trigger move animation
+                self._renderer.animate_move(from_pos, to_pos, is_capture)
+                self._last_move = (from_pos, to_pos)
+            else:
+                # Move failed, try to select a different piece
+                self._game.deselect_piece()
+                self._game.select_piece(row, col)
+        else:
+            # No piece selected, try to select one
+            if self._game.select_piece(row, col):
+                # Piece selected - trigger selection animation
+                self._renderer.animate_piece_selection((row, col))
+
+    def _update(self):
+        """Update game state."""
+        # Update animations
+        self._renderer.update(self._dt)
+
+        # Let AI make a move if it's their turn
+        if self._game.is_ai_turn() and not self._game.is_game_over():
+            # Wait for any ongoing animations to complete
+            if self._renderer.is_animating():
+                return
+
+            # Add delay so player can see AI thinking - LONGER for better UX
+            pygame.time.wait(500)
+
+            move_result = self._game.make_ai_move()
+            if move_result:
