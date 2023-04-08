@@ -245,3 +245,52 @@ class ChessGame:
 
             move_result = self._game.make_ai_move()
             if move_result:
+                from_pos, to_pos = move_result
+                print(f"AI moved from {from_pos} to {to_pos}")
+
+                # Note: Could enhance Game class to return capture info
+                # For now, default to no capture for AI animations
+                is_capture = False
+
+                # Trigger move animation for AI
+                self._renderer.animate_move(from_pos, to_pos, is_capture)
+                self._last_move = (from_pos, to_pos)
+
+    def _render(self):
+        """Render the game."""
+        # Pass mouse position for hover effects
+        self._renderer.render(self._game, mouse_pos=self._mouse_pos)
+
+        # Draw game over overlay if needed
+        if self._game.is_game_over():
+            self._renderer.draw_game_over_overlay(self._game)
+
+        # Update display
+        pygame.display.flip()
+
+    def _quit(self):
+        """Clean up and quit the application."""
+        pygame.quit()
+        sys.exit()
+
+
+def main():
+    """Entry point for the application."""
+    print("=" * 50)
+    print("Chess Game with AI Opponent")
+    print("=" * 50)
+    print("\nControls:")
+    print("  - Click to select and move pieces")
+    print("  - R: Restart game")
+    print("  - F: Flip board (change color)")
+    print("  - 1/2/3: Change AI difficulty (Easy/Medium/Hard)")
+    print("  - Q or ESC: Quit game")
+    print("\nStarting game...")
+    print("=" * 50)
+
+    app = ChessGame()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
