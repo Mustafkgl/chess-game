@@ -21,3 +21,27 @@ BG_COLOR = (48, 46, 43)
 
 # FPS
 FPS = 60
+
+# Piece colors
+class PieceColor(Enum):
+    """Enum for piece colors."""
+    WHITE = "white"
+    BLACK = "black"
+
+    def opposite(self):
+        """Return the opposite color."""
+        return PieceColor.BLACK if self == PieceColor.WHITE else PieceColor.WHITE
+
+
+# Piece types
+class PieceType(Enum):
+    """Enum for piece types."""
+    PAWN = "pawn"
+    ROOK = "rook"
+    KNIGHT = "knight"
+    BISHOP = "bishop"
+    QUEEN = "queen"
+    KING = "king"
+
+
+# Difficulty levels
