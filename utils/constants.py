@@ -45,3 +45,26 @@ class PieceType(Enum):
 
 
 # Difficulty levels
+class Difficulty(Enum):
+    """AI difficulty levels."""
+    EASY = 1     # Random or depth 1
+    MEDIUM = 2   # Depth 2
+    HARD = 3     # Depth 3
+
+
+# Piece values for AI evaluation
+PIECE_VALUES = {
+    PieceType.PAWN: 100,
+    PieceType.KNIGHT: 320,
+    PieceType.BISHOP: 330,
+    PieceType.ROOK: 500,
+    PieceType.QUEEN: 900,
+    PieceType.KING: 20000
+}
+
+# Position values for pieces (positional bonuses)
+# These are from white's perspective, will be flipped for black
+PAWN_TABLE = [
+    0,  0,  0,  0,  0,  0,  0,  0,
+    50, 50, 50, 50, 50, 50, 50, 50,
+    10, 10, 20, 30, 30, 20, 10, 10,
