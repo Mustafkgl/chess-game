@@ -2,3 +2,7 @@
 from .constants import (
     BOARD_SIZE,
     SQUARE_SIZE,
+    WINDOW_WIDTH,
+    WINDOW_HEIGHT,
+    PieceColor,
+    PieceType,
