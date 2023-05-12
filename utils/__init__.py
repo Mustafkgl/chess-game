@@ -10,3 +10,7 @@ from .constants import (
     PIECE_VALUES,
     POSITION_TABLES
 )
+
+__all__ = [
+    'BOARD_SIZE',
+    'SQUARE_SIZE',
