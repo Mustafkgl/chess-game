@@ -14,3 +14,7 @@ from .constants import (
 __all__ = [
     'BOARD_SIZE',
     'SQUARE_SIZE',
+    'WINDOW_WIDTH',
+    'WINDOW_HEIGHT',
+    'PieceColor',
+    'PieceType',
