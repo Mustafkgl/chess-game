@@ -18,3 +18,7 @@ __all__ = [
     'WINDOW_HEIGHT',
     'PieceColor',
     'PieceType',
+    'Difficulty',
+    'PIECE_VALUES',
+    'POSITION_TABLES'
+]
