@@ -102,3 +102,55 @@ class ChessRenderer:
                     # Draw row numbers
                     text = self._font_small.render(str(8 - row), True, TEXT_COLOR)
                     self._screen.blit(text, (x + 5, y + 5))
+
+                if row == 7:
+                    # Draw column letters
+                    text = self._font_small.render(chr(97 + col), True, TEXT_COLOR)
+                    self._screen.blit(text, (x + SQUARE_SIZE - 15, y + SQUARE_SIZE - 20))
+
+    def _draw_pieces(self, game: Game):
+        """Draw all pieces on the board."""
+        board = game.board
+        for row in range(BOARD_SIZE):
+            for col in range(BOARD_SIZE):
+                piece = board.get_piece(row, col)
+                if piece:
+                    self._draw_piece(piece, row, col)
+
+    def _draw_piece(self, piece: Piece, row: int, col: int):
+        """
+        Draw a single piece.
+
+        Args:
+            piece: The piece to draw
+            row: Row position
+            col: Column position
+        """
+        x = col * SQUARE_SIZE
+        y = row * SQUARE_SIZE
+
+        # Try to use image if available
+        image_key = (piece.color, piece.piece_type)
+        if image_key in self._piece_images:
+            image = self._piece_images[image_key]
+            self._screen.blit(image, (x + 5, y + 5))
+        else:
+            # Fallback: draw using shapes and text
+            self._draw_piece_fallback(piece, x, y)
+
+    def _draw_piece_fallback(self, piece: Piece, x: int, y: int):
+        """
+        Draw a piece using simple shapes and text (fallback when images not available).
+
+        Args:
+            piece: The piece to draw
+            x: X coordinate
+            y: Y coordinate
+        """
+        # Determine colors
+        piece_color = (255, 255, 255) if piece.color == PieceColor.WHITE else (50, 50, 50)
+        outline_color = (0, 0, 0) if piece.color == PieceColor.WHITE else (255, 255, 255)
+
+        # Draw circle as base
+        center_x = x + SQUARE_SIZE // 2
+        center_y = y + SQUARE_SIZE // 2
