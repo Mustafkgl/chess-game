@@ -154,3 +154,55 @@ class ChessRenderer:
         # Draw circle as base
         center_x = x + SQUARE_SIZE // 2
         center_y = y + SQUARE_SIZE // 2
+        radius = SQUARE_SIZE // 3
+
+        pygame.draw.circle(self._screen, piece_color, (center_x, center_y), radius)
+        pygame.draw.circle(self._screen, outline_color, (center_x, center_y), radius, 2)
+
+        # Draw piece symbol
+        symbols = {
+            PieceType.PAWN: 'P',
+            PieceType.ROOK: 'R',
+            PieceType.KNIGHT: 'N',
+            PieceType.BISHOP: 'B',
+            PieceType.QUEEN: 'Q',
+            PieceType.KING: 'K'
+        }
+
+        symbol = symbols[piece.piece_type]
+        text_color = (0, 0, 0) if piece.color == PieceColor.WHITE else (255, 255, 255)
+        text = self._font_medium.render(symbol, True, text_color)
+        text_rect = text.get_rect(center=(center_x, center_y))
+        self._screen.blit(text, text_rect)
+
+    def _draw_highlights(self, game: Game):
+        """Draw highlights for selected piece and valid moves."""
+        # Highlight selected piece
+        if game.selected_piece:
+            row, col = game.selected_piece.position
+            self._draw_highlight(row, col, HIGHLIGHT_COLOR)
+
+            # Highlight valid moves
+            for move_row, move_col in game.valid_moves:
+                self._draw_valid_move_indicator(move_row, move_col)
+
+        # Highlight king if in check
+        if game.game_state == GameState.CHECK:
+            king_pos = game.board.find_king(game.current_turn)
+            if king_pos:
+                self._draw_highlight(king_pos[0], king_pos[1], CHECK_COLOR)
+
+    def _draw_highlight(self, row: int, col: int, color: Tuple[int, int, int, int]):
+        """
+        Draw a highlight on a square.
+
+        Args:
+            row: Row index
+            col: Column index
+            color: RGBA color tuple
+        """
+        x = col * SQUARE_SIZE
+        y = row * SQUARE_SIZE
+
+        # Create a transparent surface
+        surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
