@@ -206,3 +206,54 @@ class ChessRenderer:
 
         # Create a transparent surface
         surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+        surface.fill(color)
+        self._screen.blit(surface, (x, y))
+
+    def _draw_valid_move_indicator(self, row: int, col: int):
+        """
+        Draw an indicator for a valid move square.
+
+        Args:
+            row: Row index
+            col: Column index
+        """
+        x = col * SQUARE_SIZE
+        y = row * SQUARE_SIZE
+        center_x = x + SQUARE_SIZE // 2
+        center_y = y + SQUARE_SIZE // 2
+
+        # Draw a semi-transparent circle or square
+        surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+
+        # Check if there's a piece on this square (capture move)
+        # For now, draw a circle for empty squares
+        pygame.draw.circle(surface, VALID_MOVE_COLOR, (SQUARE_SIZE // 2, SQUARE_SIZE // 2), 12)
+
+        self._screen.blit(surface, (x, y))
+
+    def _draw_ui(self, game: Game):
+        """
+        Draw UI elements (status bar, buttons, etc.).
+
+        Args:
+            game: The game instance
+        """
+        # Draw status bar at the bottom
+        ui_y = BOARD_SIZE * SQUARE_SIZE
+        pygame.draw.rect(self._screen, (60, 60, 60), (0, ui_y, WINDOW_WIDTH, 100))
+
+        # Draw status message
+        status_msg = game.get_status_message()
+        status_text = self._font_medium.render(status_msg, True, (255, 255, 255))
+        self._screen.blit(status_text, (20, ui_y + 10))
+
+        # Draw move count
+        move_text = self._font_small.render(f"Move: {game.move_count}", True, (200, 200, 200))
+        self._screen.blit(move_text, (20, ui_y + 50))
+
+        # Draw difficulty level
+        difficulty_text = self._font_small.render(
+            f"AI Difficulty: {game.ai.difficulty.name}",
+            True, (200, 200, 200)
+        )
+        self._screen.blit(difficulty_text, (20, ui_y + 70))
