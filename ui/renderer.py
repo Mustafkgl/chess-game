@@ -257,3 +257,56 @@ class ChessRenderer:
             True, (200, 200, 200)
         )
         self._screen.blit(difficulty_text, (20, ui_y + 70))
+
+        # Draw player color
+        player_str = "White" if game.player_color == PieceColor.WHITE else "Black"
+        player_text = self._font_small.render(f"You play as: {player_str}", True, (200, 200, 200))
+        self._screen.blit(player_text, (WINDOW_WIDTH - 200, ui_y + 50))
+
+    def get_square_from_mouse(self, pos: Tuple[int, int]) -> Optional[Tuple[int, int]]:
+        """
+        Convert mouse position to board coordinates.
+
+        Args:
+            pos: Mouse position (x, y)
+
+        Returns:
+            (row, col) tuple, or None if outside board
+        """
+        x, y = pos
+
+        # Check if within board bounds
+        if x < 0 or x >= BOARD_SIZE * SQUARE_SIZE or y < 0 or y >= BOARD_SIZE * SQUARE_SIZE:
+            return None
+
+        col = x // SQUARE_SIZE
+        row = y // SQUARE_SIZE
+
+        return (row, col)
+
+    def draw_game_over_overlay(self, game: Game):
+        """
+        Draw a game over overlay.
+
+        Args:
+            game: The game instance
+        """
+        if not game.is_game_over():
+            return
+
+        # Create semi-transparent overlay
+        overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 180))
+        self._screen.blit(overlay, (0, 0))
+
+        # Draw game over message
+        message = game.get_status_message()
+        text = self._font_large.render(message, True, (255, 255, 255))
+        text_rect = text.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 - 50))
+        self._screen.blit(text, text_rect)
+
+        # Draw instruction to restart
+        instruction = "Press R to restart or Q to quit"
+        inst_text = self._font_small.render(instruction, True, (200, 200, 200))
+        inst_rect = inst_text.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 + 20))
+        self._screen.blit(inst_text, inst_rect)
