@@ -131,3 +131,69 @@ class PieceAnimation:
             dt: Delta time in seconds
 
         Returns:
+            Current (x, y) position
+        """
+        progress = self.animation.update(dt)
+
+        x = self.start_pos[0] + (self.end_pos[0] - self.start_pos[0]) * progress
+        y = self.start_pos[1] + (self.end_pos[1] - self.start_pos[1]) * progress
+
+        self.current_pos = (x, y)
+        return self.current_pos
+
+    def get_current_position(self) -> Tuple[float, float]:
+        """Get the last computed position without updating."""
+        return self.current_pos
+
+    def is_complete(self) -> bool:
+        """Check if animation is complete."""
+        return self.animation.is_complete()
+
+
+class ScaleAnimation:
+    """Animation for scaling effects."""
+
+    def __init__(self, start_scale: float, end_scale: float,
+                 duration: float = 0.2, easing: Callable = EasingFunctions.ease_in_out_back):
+        self.start_scale = start_scale
+        self.end_scale = end_scale
+        self.animation = Animation(duration, easing=easing)
+        self.current_scale = start_scale  # Cache current scale
+
+    def update(self, dt: float) -> float:
+        """Update and get current scale."""
+        progress = self.animation.update(dt)
+        self.current_scale = self.start_scale + (self.end_scale - self.start_scale) * progress
+        return self.current_scale
+
+    def get_current_scale(self) -> float:
+        """Get the last computed scale without updating."""
+        return self.current_scale
+
+    def is_complete(self) -> bool:
+        """Check if animation is complete."""
+        return self.animation.is_complete()
+
+
+class FadeAnimation:
+    """Animation for fade in/out effects."""
+
+    def __init__(self, start_alpha: int, end_alpha: int,
+                 duration: float = 0.3, easing: Callable = EasingFunctions.ease_in_out_quad):
+        self.start_alpha = start_alpha
+        self.end_alpha = end_alpha
+        self.animation = Animation(duration, easing=easing)
+
+    def update(self, dt: float) -> int:
+        """Update and get current alpha value."""
+        progress = self.animation.update(dt)
+        return int(self.start_alpha + (self.end_alpha - self.start_alpha) * progress)
+
+    def is_complete(self) -> bool:
+        """Check if animation is complete."""
+        return self.animation.is_complete()
+
+
+@dataclass
+class Particle:
+    """Single particle for particle effects."""
