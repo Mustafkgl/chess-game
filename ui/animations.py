@@ -197,3 +197,70 @@ class FadeAnimation:
 @dataclass
 class Particle:
     """Single particle for particle effects."""
+    x: float
+    y: float
+    vx: float
+    vy: float
+    lifetime: float
+    max_lifetime: float
+    color: Tuple[int, int, int]
+    size: float
+    gravity: float = 200.0
+
+    def update(self, dt: float):
+        """Update particle physics."""
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.vy += self.gravity * dt
+        self.lifetime -= dt
+
+    def is_alive(self) -> bool:
+        """Check if particle is still alive."""
+        return self.lifetime > 0
+
+    def get_alpha(self) -> int:
+        """Get alpha based on remaining lifetime."""
+        return int(255 * (self.lifetime / self.max_lifetime))
+
+
+class ParticleSystem:
+    """System for managing particle effects."""
+
+    def __init__(self):
+        self.particles: List[Particle] = []
+
+    def emit_burst(self, x: float, y: float, count: int = 20,
+                   color: Tuple[int, int, int] = (255, 215, 0)):
+        """
+        Emit a burst of particles (for captures, special moves).
+
+        Args:
+            x: X position
+            y: Y position
+            count: Number of particles
+            color: Particle color
+        """
+        for _ in range(count):
+            angle = random.uniform(0, 2 * math.pi)
+            speed = random.uniform(50, 200)
+
+            vx = math.cos(angle) * speed
+            vy = math.sin(angle) * speed - 100  # Upward bias
+
+            lifetime = random.uniform(1.0, 2.5)  # LONGER lifetime for slower animation
+            size = random.uniform(3, 8)  # Bigger particles
+
+            particle = Particle(
+                x=x, y=y, vx=vx, vy=vy,
+                lifetime=lifetime, max_lifetime=lifetime,
+                color=color, size=size
+            )
+            self.particles.append(particle)
+
+    def emit_trail(self, x: float, y: float, count: int = 5,
+                   color: Tuple[int, int, int] = (255, 255, 255)):
+        """
+        Emit a trail of particles (for piece movement).
+
+        Args:
+            x: X position
