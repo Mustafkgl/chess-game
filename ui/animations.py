@@ -264,3 +264,69 @@ class ParticleSystem:
 
         Args:
             x: X position
+            y: Y position
+            count: Number of particles
+            color: Particle color
+        """
+        for _ in range(count):
+            vx = random.uniform(-20, 20)
+            vy = random.uniform(-20, 20)
+
+            lifetime = random.uniform(0.5, 1.0)  # LONGER for smoother trail
+            size = random.uniform(2, 4)  # Slightly bigger
+
+            particle = Particle(
+                x=x, y=y, vx=vx, vy=vy,
+                lifetime=lifetime, max_lifetime=lifetime,
+                color=color, size=size, gravity=0
+            )
+            self.particles.append(particle)
+
+    def update(self, dt: float):
+        """Update all particles."""
+        for particle in self.particles[:]:
+            particle.update(dt)
+            if not particle.is_alive():
+                self.particles.remove(particle)
+
+    def render(self, surface: pygame.Surface):
+        """Render all particles."""
+        for particle in self.particles:
+            alpha = particle.get_alpha()
+            if alpha > 0:
+                color = (*particle.color, alpha)
+
+                # Create temporary surface for alpha blending
+                temp_surface = pygame.Surface((int(particle.size * 2), int(particle.size * 2)), pygame.SRCALPHA)
+                pygame.draw.circle(temp_surface, color,
+                                 (int(particle.size), int(particle.size)),
+                                 int(particle.size))
+
+                surface.blit(temp_surface, (int(particle.x - particle.size),
+                                           int(particle.y - particle.size)))
+
+    def clear(self):
+        """Clear all particles."""
+        self.particles.clear()
+
+
+class AnimationManager:
+    """Manages all animations in the game."""
+
+    def __init__(self):
+        self.piece_animations: dict = {}  # (row, col) -> PieceAnimation
+        self.scale_animations: dict = {}  # (row, col) -> ScaleAnimation
+        self.fade_animations: list = []
+        self.particle_system = ParticleSystem()
+
+    def animate_piece_move(self, piece_key: Tuple[int, int],
+                          start_pos: Tuple[int, int], end_pos: Tuple[int, int],
+                          duration: float = 0.3):
+        """
+        Animate a piece moving from start to end position.
+
+        Args:
+            piece_key: (row, col) of the piece
+            start_pos: Starting pixel position (x, y)
+            end_pos: Ending pixel position (x, y)
+            duration: Animation duration in seconds
