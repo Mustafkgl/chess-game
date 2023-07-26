@@ -330,3 +330,69 @@ class AnimationManager:
             start_pos: Starting pixel position (x, y)
             end_pos: Ending pixel position (x, y)
             duration: Animation duration in seconds
+        """
+        self.piece_animations[piece_key] = PieceAnimation(start_pos, end_pos, duration)
+
+    def animate_piece_scale(self, piece_key: Tuple[int, int],
+                           start_scale: float, end_scale: float,
+                           duration: float = 0.2):
+        """
+        Animate a piece scaling up/down.
+
+        Args:
+            piece_key: (row, col) of the piece
+            start_scale: Starting scale (1.0 = normal)
+            end_scale: Ending scale
+            duration: Animation duration in seconds
+        """
+        self.scale_animations[piece_key] = ScaleAnimation(start_scale, end_scale, duration)
+
+    def emit_capture_effect(self, x: float, y: float):
+        """Emit particles for capture effect."""
+        self.particle_system.emit_burst(x, y, count=30, color=(255, 100, 100))
+
+    def emit_move_effect(self, x: float, y: float):
+        """Emit particles for move effect."""
+        self.particle_system.emit_burst(x, y, count=15, color=(150, 200, 255))
+
+    def update(self, dt: float):
+        """Update all animations."""
+        # Update piece animations
+        for key in list(self.piece_animations.keys()):
+            anim = self.piece_animations[key]
+            anim.update(dt)
+            if anim.is_complete():
+                del self.piece_animations[key]
+
+        # Update scale animations
+        for key in list(self.scale_animations.keys()):
+            anim = self.scale_animations[key]
+            anim.update(dt)
+            if anim.is_complete():
+                del self.scale_animations[key]
+
+        # Update particles
+        self.particle_system.update(dt)
+
+    def get_piece_position(self, piece_key: Tuple[int, int]) -> Optional[Tuple[float, float]]:
+        """Get animated position of a piece, or None if not animating."""
+        if piece_key in self.piece_animations:
+            return self.piece_animations[piece_key].get_current_position()
+        return None
+
+    def get_piece_scale(self, piece_key: Tuple[int, int]) -> float:
+        """Get animated scale of a piece, or 1.0 if not animating."""
+        if piece_key in self.scale_animations:
+            return self.scale_animations[piece_key].get_current_scale()
+        return 1.0
+
+    def is_animating(self) -> bool:
+        """Check if any animations are running."""
+        return bool(self.piece_animations or self.scale_animations or self.particle_system.particles)
+
+    def clear(self):
+        """Clear all animations."""
+        self.piece_animations.clear()
+        self.scale_animations.clear()
+        self.fade_animations.clear()
+        self.particle_system.clear()
