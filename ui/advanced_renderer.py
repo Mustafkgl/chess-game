@@ -123,3 +123,127 @@ class ModernChessRenderer:
         piece_files = {
             (PieceColor.WHITE, PieceType.PAWN): 'white_pawn.png',
             (PieceColor.WHITE, PieceType.ROOK): 'white_rook.png',
+            (PieceColor.WHITE, PieceType.KNIGHT): 'white_knight.png',
+            (PieceColor.WHITE, PieceType.BISHOP): 'white_bishop.png',
+            (PieceColor.WHITE, PieceType.QUEEN): 'white_queen.png',
+            (PieceColor.WHITE, PieceType.KING): 'white_king.png',
+            (PieceColor.BLACK, PieceType.PAWN): 'black_pawn.png',
+            (PieceColor.BLACK, PieceType.ROOK): 'black_rook.png',
+            (PieceColor.BLACK, PieceType.KNIGHT): 'black_knight.png',
+            (PieceColor.BLACK, PieceType.BISHOP): 'black_bishop.png',
+            (PieceColor.BLACK, PieceType.QUEEN): 'black_queen.png',
+            (PieceColor.BLACK, PieceType.KING): 'black_king.png',
+        }
+
+        for (color, piece_type), filename in piece_files.items():
+            filepath = os.path.join(assets_path, filename)
+            if os.path.exists(filepath):
+                try:
+                    image = pygame.image.load(filepath)
+                    image = pygame.transform.smoothscale(image, (SQUARE_SIZE - 10, SQUARE_SIZE - 10))
+                    self._piece_images[(color, piece_type)] = image
+                except pygame.error:
+                    pass
+
+    def _render_board_surface(self):
+        """Pre-render the chess board to a surface for performance."""
+        self._board_surface = pygame.Surface((BOARD_SIZE * SQUARE_SIZE, BOARD_SIZE * SQUARE_SIZE))
+
+        for row in range(BOARD_SIZE):
+            for col in range(BOARD_SIZE):
+                is_light = (row + col) % 2 == 0
+                base_color = self.COLORS['light_square'] if is_light else self.COLORS['dark_square']
+
+                x = col * SQUARE_SIZE
+                y = row * SQUARE_SIZE
+
+                # Draw square with subtle gradient
+                self._draw_gradient_rect(self._board_surface, x, y, SQUARE_SIZE, SQUARE_SIZE,
+                                        base_color, self._darken_color(base_color, 0.95))
+
+                # Draw coordinates
+                if col == 0:
+                    text = self._font_small.render(str(8 - row), True, (100, 90, 80))
+                    self._board_surface.blit(text, (x + 3, y + 3))
+
+                if row == 7:
+                    text = self._font_small.render(chr(97 + col), True, (100, 90, 80))
+                    self._board_surface.blit(text, (x + SQUARE_SIZE - 15, y + SQUARE_SIZE - 20))
+
+    def update(self, dt: float):
+        """
+        Update animations.
+
+        Args:
+            dt: Delta time in seconds
+        """
+        self._anim_manager.update(dt)
+
+    def render(self, game: Game, mouse_pos: Optional[Tuple[int, int]] = None):
+        """
+        Render the complete game state with animations.
+
+        Args:
+            game: The game instance to render
+            mouse_pos: Optional mouse position for hover effects
+        """
+        # Update hover
+        if mouse_pos:
+            self._hover_square = self.get_square_from_mouse(mouse_pos)
+            # Update button hover
+            self._hovered_button = None
+            for button_id, button in self._buttons.items():
+                if button['rect'].collidepoint(mouse_pos):
+                    self._hovered_button = button_id
+                    break
+
+        # Fill background
+        self._screen.fill(self.COLORS['bg_primary'])
+
+        # Draw board
+        self._screen.blit(self._board_surface, (0, 0))
+
+        # Draw highlights and effects
+        self._draw_last_move_highlight(game)
+        self._draw_hover_effect()
+        self._draw_selected_highlight(game)
+        self._draw_valid_moves(game)
+        self._draw_check_highlight(game)
+
+        # Draw pieces with animations
+        self._draw_pieces_animated(game)
+
+        # Draw particles
+        self._anim_manager.particle_system.render(self._screen)
+
+        # Draw captured pieces panel
+        self._draw_captured_pieces(game)
+
+        # Draw UI
+        self._draw_modern_ui(game)
+
+    def _draw_gradient_rect(self, surface: pygame.Surface, x: int, y: int, width: int, height: int,
+                           color1: Tuple[int, int, int], color2: Tuple[int, int, int]):
+        """Draw a rectangle with vertical gradient."""
+        for i in range(height):
+            ratio = i / height
+            r = int(color1[0] * (1 - ratio) + color2[0] * ratio)
+            g = int(color1[1] * (1 - ratio) + color2[1] * ratio)
+            b = int(color1[2] * (1 - ratio) + color2[2] * ratio)
+
+            pygame.draw.line(surface, (r, g, b), (x, y + i), (x + width, y + i))
+
+    def _darken_color(self, color: Tuple[int, int, int], factor: float) -> Tuple[int, int, int]:
+        """Darken a color by a factor."""
+        return tuple(int(c * factor) for c in color)
+
+    def _lighten_color(self, color: Tuple[int, int, int], factor: float) -> Tuple[int, int, int]:
+        """Lighten a color by a factor."""
+        return tuple(min(255, int(c * factor)) for c in color)
+
+    def _draw_last_move_highlight(self, game: Game):
+        """Highlight the last move made."""
+        if self._last_move:
+            from_pos, to_pos = self._last_move
+            self._draw_square_highlight(from_pos[0], from_pos[1], self.COLORS['last_move'], 80)
+            self._draw_square_highlight(to_pos[0], to_pos[1], self.COLORS['last_move'], 80)
