@@ -247,3 +247,130 @@ class ModernChessRenderer:
             from_pos, to_pos = self._last_move
             self._draw_square_highlight(from_pos[0], from_pos[1], self.COLORS['last_move'], 80)
             self._draw_square_highlight(to_pos[0], to_pos[1], self.COLORS['last_move'], 80)
+
+    def _draw_hover_effect(self):
+        """Draw hover effect on mouse square."""
+        if self._hover_square:
+            row, col = self._hover_square
+            x = col * SQUARE_SIZE
+            y = row * SQUARE_SIZE
+
+            # Subtle glow effect
+            glow_surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+            pygame.draw.rect(glow_surface, (255, 255, 255, 30), (0, 0, SQUARE_SIZE, SQUARE_SIZE))
+            pygame.draw.rect(glow_surface, (255, 255, 255, 60), (0, 0, SQUARE_SIZE, SQUARE_SIZE), 2)
+
+            self._screen.blit(glow_surface, (x, y))
+
+    def _draw_selected_highlight(self, game: Game):
+        """Draw highlight for selected piece."""
+        if game.selected_piece:
+            row, col = game.selected_piece.position
+            self._draw_square_highlight(row, col, self.COLORS['selected'], 120)
+
+            # Animated pulse effect
+            pulse = (math.sin(pygame.time.get_ticks() / 200) + 1) / 2
+            glow_size = int(5 + pulse * 3)
+
+            x = col * SQUARE_SIZE
+            y = row * SQUARE_SIZE
+
+            glow_surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+            pygame.draw.rect(glow_surface, (*self.COLORS['selected'], int(60 + pulse * 40)),
+                           (0, 0, SQUARE_SIZE, SQUARE_SIZE), glow_size)
+            self._screen.blit(glow_surface, (x, y))
+
+    def _draw_valid_moves(self, game: Game):
+        """Draw indicators for valid moves with animations."""
+        if game.selected_piece:
+            board = game.board
+            for move_row, move_col in game.valid_moves:
+                x = move_col * SQUARE_SIZE + SQUARE_SIZE // 2
+                y = move_row * SQUARE_SIZE + SQUARE_SIZE // 2
+
+                # Check if it's a capture move
+                target_piece = board.get_piece(move_row, move_col)
+                is_capture = target_piece is not None
+
+                if is_capture:
+                    # Capture move: draw border
+                    color = self.COLORS['capture_move']
+                    pygame.draw.circle(self._screen, (*color, 180),
+                                     (x, y), SQUARE_SIZE // 2 - 5, 4)
+                else:
+                    # Normal move: draw dot with pulse
+                    pulse = (math.sin(pygame.time.get_ticks() / 300) + 1) / 4 + 0.5
+                    radius = int(12 * pulse)
+                    color = self.COLORS['valid_move']
+
+                    # Draw shadow
+                    pygame.draw.circle(self._screen, (0, 0, 0, 50),
+                                     (x + 2, y + 2), radius)
+                    # Draw dot
+                    pygame.draw.circle(self._screen, (*color, 150),
+                                     (x, y), radius)
+
+    def _draw_check_highlight(self, game: Game):
+        """Draw highlight if king is in check."""
+        if game.game_state == GameState.CHECK:
+            king_pos = game.board.find_king(game.current_turn)
+            if king_pos:
+                row, col = king_pos
+                x = col * SQUARE_SIZE + SQUARE_SIZE // 2
+                y = row * SQUARE_SIZE + SQUARE_SIZE // 2
+
+                # Animated danger pulse
+                pulse = (math.sin(pygame.time.get_ticks() / 200) + 1) / 2
+
+                # Outer glow
+                glow_surface = pygame.Surface((SQUARE_SIZE + 20, SQUARE_SIZE + 20), pygame.SRCALPHA)
+                pygame.draw.circle(glow_surface, (*self.COLORS['check'], int(100 * pulse)),
+                                 (SQUARE_SIZE // 2 + 10, SQUARE_SIZE // 2 + 10),
+                                 SQUARE_SIZE // 2 + int(10 * pulse))
+
+                self._screen.blit(glow_surface, (x - SQUARE_SIZE // 2 - 10, y - SQUARE_SIZE // 2 - 10))
+
+                # Inner highlight
+                self._draw_square_highlight(row, col, self.COLORS['check'], int(150 + 50 * pulse))
+
+    def _draw_square_highlight(self, row: int, col: int, color: Tuple[int, int, int], alpha: int):
+        """Draw a semi-transparent highlight on a square."""
+        x = col * SQUARE_SIZE
+        y = row * SQUARE_SIZE
+
+        surface = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+        surface.fill((*color, alpha))
+        self._screen.blit(surface, (x, y))
+
+    def _draw_pieces_animated(self, game: Game):
+        """Draw all pieces with animation support."""
+        board = game.board
+
+        for row in range(BOARD_SIZE):
+            for col in range(BOARD_SIZE):
+                piece = board.get_piece(row, col)
+                if piece:
+                    # Get animated position if animating
+                    piece_key = (row, col)
+                    anim_pos = self._anim_manager.get_piece_position(piece_key)
+
+                    if anim_pos:
+                        x, y = anim_pos
+                    else:
+                        x = col * SQUARE_SIZE + 5
+                        y = row * SQUARE_SIZE + 5
+
+                    # Get scale animation
+                    scale = self._anim_manager.get_piece_scale(piece_key)
+
+                    self._draw_piece(piece, x, y, scale)
+
+    def _draw_piece(self, piece: Piece, x: float, y: float, scale: float = 1.0):
+        """
+        Draw a single piece with optional scaling and shadows.
+
+        Args:
+            piece: The piece to draw
+            x: X position (top-left)
+            y: Y position (top-left)
+            scale: Scale factor (1.0 = normal)
