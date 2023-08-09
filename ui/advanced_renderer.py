@@ -374,3 +374,128 @@ class ModernChessRenderer:
             x: X position (top-left)
             y: Y position (top-left)
             scale: Scale factor (1.0 = normal)
+        """
+        size = int((SQUARE_SIZE - 10) * scale)
+        offset = int((SQUARE_SIZE - 10 - size) / 2)
+
+        # Try to use image if available
+        image_key = (piece.color, piece.piece_type)
+        if image_key in self._piece_images:
+            image = self._piece_images[image_key]
+
+            if scale != 1.0:
+                image = pygame.transform.smoothscale(image, (size, size))
+
+            # Draw shadow
+            shadow = pygame.Surface((size, size), pygame.SRCALPHA)
+            shadow.fill((0, 0, 0, 80))
+            self._screen.blit(shadow, (int(x + offset + 3), int(y + offset + 3)))
+
+            # Draw piece
+            self._screen.blit(image, (int(x + offset), int(y + offset)))
+        else:
+            # Fallback: modern 3D-style piece rendering
+            self._draw_piece_modern_fallback(piece, int(x + offset), int(y + offset), size)
+
+    def _draw_piece_modern_fallback(self, piece: Piece, x: int, y: int, size: int):
+        """Draw piece using PROFESSIONAL SHAPES - looks like real chess pieces."""
+        center_x = x + size // 2
+        center_y = y + size // 2
+
+        # Colors
+        if piece.color == PieceColor.WHITE:
+            fill_color = (255, 255, 255)
+            outline_color = (0, 0, 0)
+        else:
+            fill_color = (40, 40, 40)
+            outline_color = (220, 220, 220)
+
+        # Draw different shapes for each piece type
+        if piece.piece_type == PieceType.PAWN:
+            self._draw_pawn(center_x, center_y, size, fill_color, outline_color)
+        elif piece.piece_type == PieceType.ROOK:
+            self._draw_rook(center_x, center_y, size, fill_color, outline_color)
+        elif piece.piece_type == PieceType.KNIGHT:
+            self._draw_knight(center_x, center_y, size, fill_color, outline_color)
+        elif piece.piece_type == PieceType.BISHOP:
+            self._draw_bishop(center_x, center_y, size, fill_color, outline_color)
+        elif piece.piece_type == PieceType.QUEEN:
+            self._draw_queen(center_x, center_y, size, fill_color, outline_color)
+        elif piece.piece_type == PieceType.KING:
+            self._draw_king(center_x, center_y, size, fill_color, outline_color)
+
+    def _draw_pawn(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a pawn (small circle with a top)."""
+        r = size // 3
+        # Base
+        pygame.draw.circle(self._screen, fill, (cx, cy + r//2), r)
+        pygame.draw.circle(self._screen, outline, (cx, cy + r//2), r, 3)
+        # Top ball
+        pygame.draw.circle(self._screen, fill, (cx, cy - r//2), r//2)
+        pygame.draw.circle(self._screen, outline, (cx, cy - r//2), r//2, 2)
+
+    def _draw_rook(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a rook (castle tower)."""
+        w = size // 2
+        h = size // 2
+        # Main body
+        rect = pygame.Rect(cx - w//2, cy - h//2, w, h)
+        pygame.draw.rect(self._screen, fill, rect)
+        pygame.draw.rect(self._screen, outline, rect, 3)
+        # Battlements (3 squares on top)
+        bw = w // 4
+        for i in range(3):
+            if i % 2 == 0:
+                br = pygame.Rect(cx - w//2 + i*bw, cy - h//2 - bw, bw, bw)
+                pygame.draw.rect(self._screen, fill, br)
+                pygame.draw.rect(self._screen, outline, br, 2)
+
+    def _draw_knight(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a knight (horse head profile - L shape)."""
+        s = size // 3
+        # L-shaped polygon (simplified horse head)
+        points = [
+            (cx - s, cy + s),      # bottom left
+            (cx - s, cy),          # middle left
+            (cx, cy - s),          # top middle
+            (cx + s//2, cy - s//2), # ear
+            (cx + s, cy),          # nose
+            (cx + s//2, cy + s)    # bottom right
+        ]
+        pygame.draw.polygon(self._screen, fill, points)
+        pygame.draw.polygon(self._screen, outline, points, 3)
+
+    def _draw_bishop(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a bishop (pointed hat)."""
+        w = size // 3
+        h = size // 2
+        # Triangle (bishop's hat)
+        points = [
+            (cx, cy - h//2),           # top point
+            (cx - w, cy + h//2),        # bottom left
+            (cx + w, cy + h//2)         # bottom right
+        ]
+        pygame.draw.polygon(self._screen, fill, points)
+        pygame.draw.polygon(self._screen, outline, points, 3)
+        # Top cross
+        pygame.draw.circle(self._screen, fill, (cx, cy - h//2), w//4)
+        pygame.draw.circle(self._screen, outline, (cx, cy - h//2), w//4, 2)
+
+    def _draw_queen(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a queen (crown with 3 points)."""
+        w = size // 2
+        h = size // 3
+        # Base
+        base_rect = pygame.Rect(cx - w//2, cy, w, h//2)
+        pygame.draw.rect(self._screen, fill, base_rect)
+        pygame.draw.rect(self._screen, outline, base_rect, 2)
+        # Crown points
+        for i in [-1, 0, 1]:
+            pygame.draw.circle(self._screen, fill, (cx + i*w//3, cy - h//3), w//6)
+            pygame.draw.circle(self._screen, outline, (cx + i*w//3, cy - h//3), w//6, 2)
+
+    def _draw_king(self, cx: int, cy: int, size: int, fill: tuple, outline: tuple):
+        """Draw a king (cross/large crown)."""
+        w = size // 2
+        # Base
+        base_rect = pygame.Rect(cx - w//2, cy, w, w//3)
