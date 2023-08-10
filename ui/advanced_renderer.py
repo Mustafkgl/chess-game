@@ -499,3 +499,128 @@ class ModernChessRenderer:
         w = size // 2
         # Base
         base_rect = pygame.Rect(cx - w//2, cy, w, w//3)
+        pygame.draw.rect(self._screen, fill, base_rect)
+        pygame.draw.rect(self._screen, outline, base_rect, 2)
+        # Cross on top
+        cross_w = w // 4
+        # Vertical bar
+        pygame.draw.rect(self._screen, fill, (cx - cross_w//2, cy - w//2, cross_w, w//2))
+        pygame.draw.rect(self._screen, outline, (cx - cross_w//2, cy - w//2, cross_w, w//2), 2)
+        # Horizontal bar
+        pygame.draw.rect(self._screen, fill, (cx - cross_w, cy - w//3, cross_w*2, cross_w))
+        pygame.draw.rect(self._screen, outline, (cx - cross_w, cy - w//3, cross_w*2, cross_w), 2)
+
+    def _draw_captured_pieces(self, game: Game):
+        """Draw captured pieces on the right side panel."""
+        panel_x = BOARD_SIZE * SQUARE_SIZE
+        panel_width = CAPTURED_PANEL_WIDTH
+
+        # Draw panel background
+        panel_rect = pygame.Rect(panel_x, 0, panel_width, BOARD_SIZE * SQUARE_SIZE)
+        self._draw_gradient_rect(self._screen, panel_x, 0, panel_width, BOARD_SIZE * SQUARE_SIZE,
+                                self.COLORS['bg_secondary'], self.COLORS['bg_primary'])
+
+        # Title
+        title = self._font_small.render("Captured", True, self.COLORS['text_primary'])
+        self._screen.blit(title, (panel_x + 10, 10))
+
+        # Separate captured pieces by color
+        white_captured = []
+        black_captured = []
+
+        for piece in game.board._captured_pieces:
+            if piece.color == PieceColor.WHITE:
+                white_captured.append(piece)
+            else:
+                black_captured.append(piece)
+
+        # Draw white's captured pieces (pieces white lost)
+        y_offset = 45
+        self._draw_text("White lost:", (panel_x + 10, y_offset), self._font_small, (200, 200, 200))
+        y_offset += 25
+        for i, piece in enumerate(white_captured):
+            x = panel_x + 15 + (i % 4) * 45
+            y = y_offset + (i // 4) * 45
+            self._draw_piece_small(piece, x, y, 35)
+
+        # Draw black's captured pieces (pieces black lost)
+        y_offset = 250
+        self._draw_text("Black lost:", (panel_x + 10, y_offset), self._font_small, (200, 200, 200))
+        y_offset += 25
+        for i, piece in enumerate(black_captured):
+            x = panel_x + 15 + (i % 4) * 45
+            y = y_offset + (i // 4) * 45
+            self._draw_piece_small(piece, x, y, 35)
+
+    def _draw_piece_small(self, piece: Piece, x: int, y: int, size: int):
+        """Draw a small version of a piece for captured pieces panel."""
+        # Use the same drawing logic but smaller
+        self._draw_piece_modern_fallback(piece, x, y, size)
+
+    def _draw_modern_ui(self, game: Game):
+        """Draw modern UI with gradients and effects."""
+        ui_y = BOARD_SIZE * SQUARE_SIZE
+
+        # Draw status bar with gradient
+        self._draw_gradient_rect(self._screen, 0, ui_y, WINDOW_WIDTH, 100,
+                                self.COLORS['bg_secondary'], self.COLORS['bg_primary'])
+
+        # Draw status message with glow
+        status_msg = game.get_status_message()
+        self._draw_text_with_glow(status_msg, (20, ui_y + 15),
+                                 self._font_medium, self.COLORS['text_primary'])
+
+        # Draw game info
+        info_y = ui_y + 55
+
+        # Move count
+        move_text = f"Move: {game.move_count}"
+        self._draw_text(move_text, (20, info_y), self._font_small, self.COLORS['text_secondary'])
+
+        # AI Difficulty
+        difficulty_text = f"AI: {game.ai.difficulty.name}"
+        self._draw_text(difficulty_text, (150, info_y), self._font_small, self.COLORS['text_secondary'])
+
+        # Player color
+        player_str = "White" if game.player_color == PieceColor.WHITE else "Black"
+        player_text = f"You: {player_str}"
+        self._draw_text(player_text, (280, info_y), self._font_small, self.COLORS['text_secondary'])
+
+        # Draw turn indicator
+        turn_color = (255, 255, 255) if game.current_turn == PieceColor.WHITE else (0, 0, 0)
+        pygame.draw.circle(self._screen, turn_color, (WINDOW_WIDTH - 30, ui_y + 30), 12)
+        pygame.draw.circle(self._screen, self.COLORS['accent'], (WINDOW_WIDTH - 30, ui_y + 30), 12, 2)
+
+        # Draw control buttons
+        self._draw_buttons(game)
+
+    def _draw_buttons(self, game: Game):
+        """Draw interactive buttons."""
+        current_difficulty = game.ai.difficulty.name.lower()
+
+        for button_id, button in self._buttons.items():
+            rect = button['rect']
+            text = button['text']
+
+            # Determine button state
+            is_hovered = self._hovered_button == button_id
+            is_active = (button_id == current_difficulty)
+
+            # Button color based on state
+            if is_active:
+                bg_color = self.COLORS['accent']
+                text_color = self.COLORS['text_primary']
+            elif is_hovered:
+                bg_color = self.COLORS['button_hover']
+                text_color = self.COLORS['text_primary']
+            else:
+                bg_color = self.COLORS['bg_secondary']
+                text_color = self.COLORS['text_secondary']
+
+            # Draw button background with gradient
+            self._draw_gradient_rect(self._screen, rect.x, rect.y, rect.width, rect.height,
+                                    bg_color, tuple(max(0, c - 20) for c in bg_color))
+
+            # Draw button border
+            border_color = self.COLORS['accent'] if is_hovered or is_active else self.COLORS['text_secondary']
+            pygame.draw.rect(self._screen, border_color, rect, 2, border_radius=5)
