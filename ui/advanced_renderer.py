@@ -624,3 +624,128 @@ class ModernChessRenderer:
             # Draw button border
             border_color = self.COLORS['accent'] if is_hovered or is_active else self.COLORS['text_secondary']
             pygame.draw.rect(self._screen, border_color, rect, 2, border_radius=5)
+
+            # Draw button text centered
+            text_surface = self._font_small.render(text, True, text_color)
+            text_rect = text_surface.get_rect(center=rect.center)
+            self._screen.blit(text_surface, text_rect)
+
+    def _draw_text(self, text: str, pos: Tuple[int, int], font: pygame.font.Font,
+                  color: Tuple[int, int, int]):
+        """Draw text at position."""
+        text_surface = font.render(text, True, color)
+        self._screen.blit(text_surface, pos)
+
+    def _draw_text_with_glow(self, text: str, pos: Tuple[int, int], font: pygame.font.Font,
+                            color: Tuple[int, int, int]):
+        """Draw text with glow effect."""
+        # Draw glow
+        glow_surface = font.render(text, True, (*color, 100))
+        for dx, dy in [(-1, -1), (-1, 1), (1, -1), (1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)]:
+            self._screen.blit(glow_surface, (pos[0] + dx, pos[1] + dy))
+
+        # Draw text
+        text_surface = font.render(text, True, color)
+        self._screen.blit(text_surface, pos)
+
+    def get_square_from_mouse(self, pos: Tuple[int, int]) -> Optional[Tuple[int, int]]:
+        """Convert mouse position to board coordinates."""
+        x, y = pos
+
+        if x < 0 or x >= BOARD_SIZE * SQUARE_SIZE or y < 0 or y >= BOARD_SIZE * SQUARE_SIZE:
+            return None
+
+        col = x // SQUARE_SIZE
+        row = y // SQUARE_SIZE
+
+        return (row, col)
+
+    def handle_button_click(self, pos: Tuple[int, int]) -> Optional[str]:
+        """
+        Handle button click.
+
+        Args:
+            pos: Mouse click position
+
+        Returns:
+            Action string if a button was clicked, None otherwise
+        """
+        for button_id, button in self._buttons.items():
+            if button['rect'].collidepoint(pos):
+                return button['action']
+        return None
+
+    def animate_move(self, from_pos: Tuple[int, int], to_pos: Tuple[int, int], is_capture: bool = False):
+        """
+        Animate a piece move.
+
+        Args:
+            from_pos: Starting board position (row, col)
+            to_pos: Ending board position (row, col)
+            is_capture: Whether this move captures a piece
+        """
+        # Store last move for highlighting
+        self._last_move = (from_pos, to_pos)
+
+        # Calculate pixel positions
+        from_pixel = (from_pos[1] * SQUARE_SIZE + 5, from_pos[0] * SQUARE_SIZE + 5)
+        to_pixel = (to_pos[1] * SQUARE_SIZE + 5, to_pos[0] * SQUARE_SIZE + 5)
+
+        # Animate piece movement - SLOWER for better visibility
+        self._anim_manager.animate_piece_move(to_pos, from_pixel, to_pixel, duration=0.6)
+
+        # Emit effects
+        if is_capture:
+            center_x = to_pos[1] * SQUARE_SIZE + SQUARE_SIZE // 2
+            center_y = to_pos[0] * SQUARE_SIZE + SQUARE_SIZE // 2
+            self._anim_manager.emit_capture_effect(center_x, center_y)
+        else:
+            center_x = to_pos[1] * SQUARE_SIZE + SQUARE_SIZE // 2
+            center_y = to_pos[0] * SQUARE_SIZE + SQUARE_SIZE // 2
+            self._anim_manager.emit_move_effect(center_x, center_y)
+
+    def animate_piece_selection(self, pos: Tuple[int, int]):
+        """Animate piece selection with scale effect - SMOOTHER."""
+        self._anim_manager.animate_piece_scale(pos, 1.0, 1.15, duration=0.3)
+
+    def draw_game_over_overlay(self, game: Game):
+        """Draw modern game over overlay."""
+        if not game.is_game_over():
+            return
+
+        # Create semi-transparent overlay
+        overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 200))
+        self._screen.blit(overlay, (0, 0))
+
+        # Draw game over panel
+        panel_width = 400
+        panel_height = 200
+        panel_x = (WINDOW_WIDTH - panel_width) // 2
+        panel_y = (WINDOW_HEIGHT - panel_height) // 2
+
+        # Panel background with gradient
+        panel_surface = pygame.Surface((panel_width, panel_height), pygame.SRCALPHA)
+        self._draw_gradient_rect(panel_surface, 0, 0, panel_width, panel_height,
+                                (60, 60, 60), (40, 40, 40))
+
+        # Panel border
+        pygame.draw.rect(panel_surface, self.COLORS['accent'], (0, 0, panel_width, panel_height), 3)
+
+        self._screen.blit(panel_surface, (panel_x, panel_y))
+
+        # Draw message
+        message = game.get_status_message()
+        text = self._font_large.render(message, True, self.COLORS['text_primary'])
+        text_rect = text.get_rect(center=(WINDOW_WIDTH // 2, panel_y + 60))
+        self._screen.blit(text, text_rect)
+
+        # Draw instructions
+        instruction = "Press R to restart • Q to quit"
+        inst_text = self._font_small.render(instruction, True, self.COLORS['text_secondary'])
+        inst_rect = inst_text.get_rect(center=(WINDOW_WIDTH // 2, panel_y + 140))
+        self._screen.blit(inst_text, inst_rect)
+
+    def is_animating(self) -> bool:
+        """Check if any animations are currently running."""
+        return self._anim_manager.is_animating()
