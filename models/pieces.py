@@ -39,3 +39,45 @@ class Pawn(Piece):
             if self._is_valid_position(new_row, new_col):
                 if self._can_capture(board, new_row, new_col):
                     moves.append((new_row, new_col))
+                # En passant
+                elif board.en_passant_target == (new_row, new_col):
+                    moves.append((new_row, new_col))
+
+        return moves
+
+
+class Rook(Piece):
+    """Rook piece implementation."""
+
+    def __init__(self, color: PieceColor, position: Tuple[int, int]):
+        super().__init__(color, position, PieceType.ROOK)
+
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """Get valid moves for the rook."""
+        moves = []
+        row, col = self.position
+
+        # Horizontal and vertical directions
+        directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+
+        for dr, dc in directions:
+            for i in range(1, 8):
+                new_row = row + dr * i
+                new_col = col + dc * i
+
+                if not self._is_valid_position(new_row, new_col):
+                    break
+
+                if self._is_square_empty(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                elif self._can_capture(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                    break
+                else:
+                    break
+
+        return moves
+
+
+class Knight(Piece):
+    """Knight piece implementation."""
