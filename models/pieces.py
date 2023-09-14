@@ -81,3 +81,45 @@ class Rook(Piece):
 
 class Knight(Piece):
     """Knight piece implementation."""
+
+    def __init__(self, color: PieceColor, position: Tuple[int, int]):
+        super().__init__(color, position, PieceType.KNIGHT)
+
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """Get valid moves for the knight."""
+        moves = []
+        row, col = self.position
+
+        # All possible L-shaped moves
+        knight_moves = [
+            (-2, -1), (-2, 1), (-1, -2), (-1, 2),
+            (1, -2), (1, 2), (2, -1), (2, 1)
+        ]
+
+        for dr, dc in knight_moves:
+            new_row = row + dr
+            new_col = col + dc
+
+            if self._is_valid_position(new_row, new_col):
+                if self._is_square_empty(board, new_row, new_col) or \
+                   self._can_capture(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+
+        return moves
+
+
+class Bishop(Piece):
+    """Bishop piece implementation."""
+
+    def __init__(self, color: PieceColor, position: Tuple[int, int]):
+        super().__init__(color, position, PieceType.BISHOP)
+
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """Get valid moves for the bishop."""
+        moves = []
+        row, col = self.position
+
+        # Diagonal directions
+        directions = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+
+        for dr, dc in directions:
