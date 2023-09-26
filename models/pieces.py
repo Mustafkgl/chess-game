@@ -123,3 +123,45 @@ class Bishop(Piece):
         directions = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
 
         for dr, dc in directions:
+            for i in range(1, 8):
+                new_row = row + dr * i
+                new_col = col + dc * i
+
+                if not self._is_valid_position(new_row, new_col):
+                    break
+
+                if self._is_square_empty(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                elif self._can_capture(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                    break
+                else:
+                    break
+
+        return moves
+
+
+class Queen(Piece):
+    """Queen piece implementation."""
+
+    def __init__(self, color: PieceColor, position: Tuple[int, int]):
+        super().__init__(color, position, PieceType.QUEEN)
+
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """Get valid moves for the queen."""
+        moves = []
+        row, col = self.position
+
+        # Combination of rook and bishop moves
+        directions = [
+            (0, 1), (0, -1), (1, 0), (-1, 0),  # Rook directions
+            (1, 1), (1, -1), (-1, 1), (-1, -1)  # Bishop directions
+        ]
+
+        for dr, dc in directions:
+            for i in range(1, 8):
+                new_row = row + dr * i
+                new_col = col + dc * i
+
+                if not self._is_valid_position(new_row, new_col):
+                    break
