@@ -165,3 +165,45 @@ class Queen(Piece):
 
                 if not self._is_valid_position(new_row, new_col):
                     break
+
+                if self._is_square_empty(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                elif self._can_capture(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+                    break
+                else:
+                    break
+
+        return moves
+
+
+class King(Piece):
+    """King piece implementation."""
+
+    def __init__(self, color: PieceColor, position: Tuple[int, int]):
+        super().__init__(color, position, PieceType.KING)
+
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """Get valid moves for the king."""
+        moves = []
+        row, col = self.position
+
+        # All adjacent squares (8 directions)
+        directions = [
+            (0, 1), (0, -1), (1, 0), (-1, 0),
+            (1, 1), (1, -1), (-1, 1), (-1, -1)
+        ]
+
+        for dr, dc in directions:
+            new_row = row + dr
+            new_col = col + dc
+
+            if self._is_valid_position(new_row, new_col):
+                if self._is_square_empty(board, new_row, new_col) or \
+                   self._can_capture(board, new_row, new_col):
+                    moves.append((new_row, new_col))
+
+        # Castling (only include basic checks, detailed validation in _can_castle methods)
+        if not self.has_moved:
+            # Kingside castling
+            if self._can_castle_kingside(board):
