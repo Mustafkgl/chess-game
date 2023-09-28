@@ -207,3 +207,44 @@ class King(Piece):
         if not self.has_moved:
             # Kingside castling
             if self._can_castle_kingside(board):
+                moves.append((row, col + 2))
+
+            # Queenside castling
+            if self._can_castle_queenside(board):
+                moves.append((row, col - 2))
+
+        return moves
+
+    def _can_castle_kingside(self, board: 'Board') -> bool:
+        """Check if kingside castling is possible (basic check only)."""
+        row, col = self.position
+
+        # Check if rook exists and hasn't moved
+        rook = board.get_piece(row, 7)
+        if rook is None or rook.piece_type != PieceType.ROOK or rook.has_moved:
+            return False
+
+        # Check if squares between king and rook are empty
+        for c in range(col + 1, 7):
+            if not self._is_square_empty(board, row, c):
+                return False
+
+        # Note: Check and attack validation will be done by get_legal_moves()
+        return True
+
+    def _can_castle_queenside(self, board: 'Board') -> bool:
+        """Check if queenside castling is possible (basic check only)."""
+        row, col = self.position
+
+        # Check if rook exists and hasn't moved
+        rook = board.get_piece(row, 0)
+        if rook is None or rook.piece_type != PieceType.ROOK or rook.has_moved:
+            return False
+
+        # Check if squares between king and rook are empty
+        for c in range(1, col):
+            if not self._is_square_empty(board, row, c):
+                return False
+
+        # Note: Check and attack validation will be done by get_legal_moves()
+        return True
