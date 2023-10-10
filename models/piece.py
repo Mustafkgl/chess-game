@@ -43,3 +43,26 @@ class Piece(ABC):
 
     @position.setter
     def position(self, value: Tuple[int, int]):
+        """Set the piece position."""
+        self._position = value
+        self._has_moved = True
+
+    @property
+    def piece_type(self) -> PieceType:
+        """Get the piece type."""
+        return self._piece_type
+
+    @property
+    def has_moved(self) -> bool:
+        """Check if the piece has moved."""
+        return self._has_moved
+
+    @has_moved.setter
+    def has_moved(self, value: bool):
+        """Set the has_moved flag."""
+        self._has_moved = value
+
+    @abstractmethod
+    def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
+        """
+        Calculate all valid moves for this piece.
