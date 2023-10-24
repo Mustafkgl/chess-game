@@ -66,3 +66,26 @@ class Piece(ABC):
     def get_valid_moves(self, board: 'Board') -> List[Tuple[int, int]]:
         """
         Calculate all valid moves for this piece.
+
+        This method must be implemented by all concrete piece classes.
+        It should return all legal moves according to chess rules, but does NOT
+        need to filter out moves that would put the king in check (the Board
+        class handles that).
+
+        Args:
+            board: The current board state
+
+        Returns:
+            List of valid (row, col) positions this piece can move to
+        """
+        pass
+
+    def _is_valid_position(self, row: int, col: int) -> bool:
+        """
+        Check if a position is within the board bounds.
+
+        Args:
+            row: Row index
+            col: Column index
+
+        Returns:
