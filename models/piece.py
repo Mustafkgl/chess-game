@@ -89,3 +89,25 @@ class Piece(ABC):
             col: Column index
 
         Returns:
+            True if position is valid, False otherwise
+        """
+        return 0 <= row < 8 and 0 <= col < 8
+
+    def _can_capture(self, board: 'Board', row: int, col: int) -> bool:
+        """
+        Check if this piece can capture at the given position.
+
+        Args:
+            board: The current board state
+            row: Target row
+            col: Target column
+
+        Returns:
+            True if there's an enemy piece at this position
+        """
+        target_piece = board.get_piece(row, col)
+        return target_piece is not None and target_piece.color != self.color
+
+    def _is_square_empty(self, board: 'Board', row: int, col: int) -> bool:
+        """
+        Check if a square is empty.
