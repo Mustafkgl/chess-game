@@ -111,3 +111,26 @@ class Piece(ABC):
     def _is_square_empty(self, board: 'Board', row: int, col: int) -> bool:
         """
         Check if a square is empty.
+
+        Args:
+            board: The current board state
+            row: Target row
+            col: Target column
+
+        Returns:
+            True if square is empty
+        """
+        return board.get_piece(row, col) is None
+
+    def __repr__(self) -> str:
+        """String representation of the piece."""
+        color_str = "W" if self.color == PieceColor.WHITE else "B"
+        piece_symbols = {
+            PieceType.PAWN: "P",
+            PieceType.ROOK: "R",
+            PieceType.KNIGHT: "N",
+            PieceType.BISHOP: "B",
+            PieceType.QUEEN: "Q",
+            PieceType.KING: "K"
+        }
+        return f"{color_str}{piece_symbols[self.piece_type]}"
