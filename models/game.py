@@ -92,3 +92,50 @@ class Game:
 
     def is_player_turn(self) -> bool:
         """Check if it's the player's turn."""
+        return self._current_turn == self._player_color
+
+    def is_ai_turn(self) -> bool:
+        """Check if it's the AI's turn."""
+        return self._current_turn == self._ai_color
+
+    def select_piece(self, row: int, col: int) -> bool:
+        """
+        Select a piece at the specified position.
+
+        Args:
+            row: Row index
+            col: Column index
+
+        Returns:
+            True if a piece was selected, False otherwise
+        """
+        piece = self._board.get_piece(row, col)
+
+        # Can only select pieces of the current turn's color
+        if piece and piece.color == self._current_turn and self.is_player_turn():
+            self._selected_piece = piece
+            self._valid_moves = self._board.get_legal_moves(piece)
+            return True
+
+        return False
+
+    def deselect_piece(self):
+        """Deselect the currently selected piece."""
+        self._selected_piece = None
+        self._valid_moves = []
+
+    def make_move(self, to_row: int, to_col: int,
+                  promotion_type: Optional[PieceType] = None) -> bool:
+        """
+        Attempt to move the selected piece to the target position.
+
+        Args:
+            to_row: Target row
+            to_col: Target column
+            promotion_type: If pawn promotion, the piece type to promote to
+
+        Returns:
+            True if the move was successful, False otherwise
+        """
+        if not self._selected_piece:
+            return False
