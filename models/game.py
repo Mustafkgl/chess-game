@@ -139,3 +139,50 @@ class Game:
         """
         if not self._selected_piece:
             return False
+
+        to_pos = (to_row, to_col)
+        if to_pos not in self._valid_moves:
+            return False
+
+        # Execute the move
+        from_pos = self._selected_piece.position
+        success = self._board.move_piece(from_pos, to_pos, promotion_type)
+
+        if success:
+            self._move_count += 1
+            self.deselect_piece()
+            self._switch_turn()
+            self._update_game_state()
+            return True
+
+        return False
+
+    def make_ai_move(self) -> Optional[Tuple[Tuple[int, int], Tuple[int, int]]]:
+        """
+        Let the AI make a move.
+
+        Returns:
+            The move made as (from_pos, to_pos), or None if no move could be made
+        """
+        if not self.is_ai_turn() or self._game_state != GameState.PLAYING:
+            return None
+
+        best_move = self._ai.get_best_move(self._board)
+        if not best_move:
+            return None
+
+        from_pos, to_pos = best_move
+
+        # Check if this is a pawn promotion (AI always promotes to queen)
+        piece = self._board.get_piece(*from_pos)
+        promotion_type = None
+        if piece and piece.piece_type == PieceType.PAWN:
+            if (piece.color == PieceColor.WHITE and to_pos[0] == 0) or \
+               (piece.color == PieceColor.BLACK and to_pos[0] == 7):
+                promotion_type = PieceType.QUEEN
+
+        success = self._board.move_piece(from_pos, to_pos, promotion_type)
+
+        if success:
+            self._move_count += 1
+            self._switch_turn()
