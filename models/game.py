@@ -186,3 +186,49 @@ class Game:
         if success:
             self._move_count += 1
             self._switch_turn()
+            self._update_game_state()
+            return best_move
+
+        return None
+
+    def _switch_turn(self):
+        """Switch to the next player's turn."""
+        self._current_turn = self._current_turn.opposite()
+
+    def _update_game_state(self):
+        """Update the game state based on the current board position."""
+        # Check for checkmate
+        if self._board.is_checkmate(self._current_turn):
+            self._game_state = GameState.CHECKMATE
+            return
+
+        # Check for stalemate
+        if self._board.is_stalemate(self._current_turn):
+            self._game_state = GameState.STALEMATE
+            return
+
+        # Check for check
+        if self._board.is_king_in_check(self._current_turn):
+            self._game_state = GameState.CHECK
+            return
+
+        # Normal playing state
+        self._game_state = GameState.PLAYING
+
+    def reset(self, player_color: Optional[PieceColor] = None,
+              ai_difficulty: Optional[Difficulty] = None):
+        """
+        Reset the game to start a new game.
+
+        Args:
+            player_color: Optional new player color
+            ai_difficulty: Optional new AI difficulty
+        """
+        if player_color:
+            self._player_color = player_color
+            self._ai_color = player_color.opposite()
+            # Update AI engine's color
+            self._ai._color = self._ai_color
+
+        if ai_difficulty:
+            self._ai.difficulty = ai_difficulty
