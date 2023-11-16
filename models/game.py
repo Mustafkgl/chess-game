@@ -232,3 +232,51 @@ class Game:
 
         if ai_difficulty:
             self._ai.difficulty = ai_difficulty
+
+        self._board = Board()
+        self._current_turn = PieceColor.WHITE
+        self._selected_piece = None
+        self._valid_moves = []
+        self._game_state = GameState.PLAYING
+        self._move_count = 0
+
+    def get_winner(self) -> Optional[PieceColor]:
+        """
+        Get the winner of the game.
+
+        Returns:
+            The color of the winner, or None if game is not over
+        """
+        if self._game_state == GameState.CHECKMATE:
+            # The player who just moved is the winner
+            return self._current_turn.opposite()
+        return None
+
+    def is_game_over(self) -> bool:
+        """
+        Check if the game is over.
+
+        Returns:
+            True if the game is over (checkmate or stalemate)
+        """
+        return self._game_state in (GameState.CHECKMATE, GameState.STALEMATE)
+
+    def get_status_message(self) -> str:
+        """
+        Get a status message describing the current game state.
+
+        Returns:
+            A string describing the current state
+        """
+        if self._game_state == GameState.CHECKMATE:
+            winner = self.get_winner()
+            winner_str = "White" if winner == PieceColor.WHITE else "Black"
+            return f"Checkmate! {winner_str} wins!"
+        elif self._game_state == GameState.STALEMATE:
+            return "Stalemate! It's a draw."
+        elif self._game_state == GameState.CHECK:
+            turn_str = "White" if self._current_turn == PieceColor.WHITE else "Black"
+            return f"{turn_str} is in check!"
+        else:
+            turn_str = "White" if self._current_turn == PieceColor.WHITE else "Black"
+            return f"{turn_str}'s turn"
