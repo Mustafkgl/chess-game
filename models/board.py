@@ -137,3 +137,72 @@ class Board:
 
         Returns:
             True if the square is under attack
+        """
+        attacker_color = defender_color.opposite()
+        enemy_pieces = self.get_all_pieces(attacker_color)
+
+        for piece in enemy_pieces:
+            # Get raw moves without check validation to avoid infinite recursion
+            moves = self._get_piece_pseudo_legal_moves(piece)
+            if (row, col) in moves:
+                return True
+
+        return False
+
+    def _get_piece_pseudo_legal_moves(self, piece: Piece) -> List[Tuple[int, int]]:
+        """
+        Get pseudo-legal moves for a piece (doesn't check for king safety).
+
+        This is used for attack detection to avoid infinite recursion.
+
+        Args:
+            piece: The piece to get moves for
+
+        Returns:
+            List of move positions
+        """
+        return piece.get_valid_moves(self)
+
+    def is_king_in_check(self, color: PieceColor) -> bool:
+        """
+        Check if the king of the specified color is in check.
+
+        Args:
+            color: The color of the king to check
+
+        Returns:
+            True if the king is in check
+        """
+        king_pos = self.find_king(color)
+        if not king_pos:
+            return False
+
+        return self.is_square_under_attack(king_pos[0], king_pos[1], color)
+
+    def get_legal_moves(self, piece: Piece) -> List[Tuple[int, int]]:
+        """
+        Get all legal moves for a piece (filters out moves that would leave king in check).
+
+        Args:
+            piece: The piece to get moves for
+
+        Returns:
+            List of legal move positions
+        """
+        pseudo_legal_moves = piece.get_valid_moves(self)
+        legal_moves = []
+
+        for move in pseudo_legal_moves:
+            # Simulate the move
+            if self._is_move_legal(piece, move):
+                legal_moves.append(move)
+
+        return legal_moves
+
+    def _is_move_legal(self, piece: Piece, target_pos: Tuple[int, int]) -> bool:
+        """
+        Check if a move is legal (doesn't leave king in check).
+
+        Args:
+            piece: The piece to move
+            target_pos: The target position
