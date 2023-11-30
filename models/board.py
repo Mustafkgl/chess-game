@@ -206,3 +206,73 @@ class Board:
         Args:
             piece: The piece to move
             target_pos: The target position
+
+        Returns:
+            True if the move is legal
+        """
+        # Create a copy of the board and simulate the move
+        original_pos = piece.position
+        target_row, target_col = target_pos
+        captured_piece = self.get_piece(target_row, target_col)
+
+        # Make the move
+        self.set_piece(original_pos[0], original_pos[1], None)
+        self.set_piece(target_row, target_col, piece)
+
+        # Check if king is in check after the move
+        in_check = self.is_king_in_check(piece.color)
+
+        # Undo the move
+        self.set_piece(target_row, target_col, captured_piece)
+        self.set_piece(original_pos[0], original_pos[1], piece)
+
+        return not in_check
+
+    def move_piece(self, from_pos: Tuple[int, int], to_pos: Tuple[int, int],
+                   promotion_type: Optional[PieceType] = None) -> bool:
+        """
+        Move a piece from one position to another.
+
+        Args:
+            from_pos: Starting position (row, col)
+            to_pos: Target position (row, col)
+            promotion_type: If pawn promotion, the piece type to promote to
+
+        Returns:
+            True if the move was successful, False otherwise
+        """
+        from_row, from_col = from_pos
+        to_row, to_col = to_pos
+
+        piece = self.get_piece(from_row, from_col)
+        if not piece:
+            return False
+
+        # Check if the move is legal
+        legal_moves = self.get_legal_moves(piece)
+        if to_pos not in legal_moves:
+            return False
+
+        # Store move information for undo
+        move_info = {
+            'piece': piece,
+            'from_pos': from_pos,
+            'to_pos': to_pos,
+            'captured': self.get_piece(to_row, to_col),
+            'en_passant_target': self._en_passant_target,
+            'piece_had_moved': piece.has_moved
+        }
+
+        # Handle en passant capture
+        if piece.piece_type == PieceType.PAWN and to_pos == self._en_passant_target:
+            # Capture the pawn that moved two squares
+            capture_row = from_row
+            captured_pawn = self.get_piece(capture_row, to_col)
+            if captured_pawn:
+                self._captured_pieces.append(captured_pawn)
+                self.set_piece(capture_row, to_col, None)
+                move_info['en_passant_capture'] = captured_pawn
+
+        # Handle regular capture
+        captured = self.get_piece(to_row, to_col)
+        if captured:
