@@ -276,3 +276,73 @@ class Board:
         # Handle regular capture
         captured = self.get_piece(to_row, to_col)
         if captured:
+            self._captured_pieces.append(captured)
+
+        # Move the piece
+        self.set_piece(from_row, from_col, None)
+        self.set_piece(to_row, to_col, piece)
+        piece.has_moved = True  # Mark piece as moved
+
+        # Handle castling
+        if piece.piece_type == PieceType.KING and abs(to_col - from_col) == 2:
+            # Kingside or queenside castling
+            if to_col > from_col:  # Kingside
+                rook = self.get_piece(from_row, 7)
+                self.set_piece(from_row, 7, None)
+                self.set_piece(from_row, 5, rook)
+                if rook:
+                    rook.has_moved = True
+                move_info['castling'] = 'kingside'
+            else:  # Queenside
+                rook = self.get_piece(from_row, 0)
+                self.set_piece(from_row, 0, None)
+                self.set_piece(from_row, 3, rook)
+                if rook:
+                    rook.has_moved = True
+                move_info['castling'] = 'queenside'
+
+        # Handle pawn promotion
+        if piece.piece_type == PieceType.PAWN and (to_row == 0 or to_row == 7):
+            promotion_type = promotion_type or PieceType.QUEEN
+            promoted_piece = self._create_piece(promotion_type, piece.color, to_pos)
+            promoted_piece.has_moved = True
+            self.set_piece(to_row, to_col, promoted_piece)
+            move_info['promotion'] = promotion_type
+
+        # Update en passant target
+        self._en_passant_target = None
+        if piece.piece_type == PieceType.PAWN and abs(to_row - from_row) == 2:
+            # Pawn moved two squares, set en passant target
+            self._en_passant_target = ((from_row + to_row) // 2, from_col)
+
+        self._move_history.append(move_info)
+        return True
+
+    def _create_piece(self, piece_type: PieceType, color: PieceColor,
+                     position: Tuple[int, int]) -> Piece:
+        """
+        Factory method to create a piece of the specified type.
+
+        Args:
+            piece_type: The type of piece to create
+            color: The color of the piece
+            position: The position of the piece
+
+        Returns:
+            The created piece
+        """
+        piece_classes = {
+            PieceType.PAWN: Pawn,
+            PieceType.ROOK: Rook,
+            PieceType.KNIGHT: Knight,
+            PieceType.BISHOP: Bishop,
+            PieceType.QUEEN: Queen,
+            PieceType.KING: King
+        }
+        return piece_classes[piece_type](color, position)
+
+    def is_checkmate(self, color: PieceColor) -> bool:
+        """
+        Check if the specified color is in checkmate.
+
+        Args:
