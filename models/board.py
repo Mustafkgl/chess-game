@@ -346,3 +346,72 @@ class Board:
         Check if the specified color is in checkmate.
 
         Args:
+            color: The color to check
+
+        Returns:
+            True if the color is in checkmate
+        """
+        if not self.is_king_in_check(color):
+            return False
+
+        # Check if any piece has a legal move
+        pieces = self.get_all_pieces(color)
+        for piece in pieces:
+            if len(self.get_legal_moves(piece)) > 0:
+                return False
+
+        return True
+
+    def is_stalemate(self, color: PieceColor) -> bool:
+        """
+        Check if the specified color is in stalemate.
+
+        Args:
+            color: The color to check
+
+        Returns:
+            True if the color is in stalemate
+        """
+        if self.is_king_in_check(color):
+            return False
+
+        # Check if any piece has a legal move
+        pieces = self.get_all_pieces(color)
+        for piece in pieces:
+            if len(self.get_legal_moves(piece)) > 0:
+                return False
+
+        return True
+
+    def clone(self) -> 'Board':
+        """
+        Create a deep copy of the board.
+
+        Returns:
+            A new Board instance with the same state
+        """
+        return copy.deepcopy(self)
+
+    def get_board_state(self) -> List[List[Optional[Piece]]]:
+        """
+        Get the current board state as a 2D list.
+
+        Returns:
+            The board grid
+        """
+        return self._grid
+
+    def __repr__(self) -> str:
+        """String representation of the board for debugging."""
+        lines = []
+        for row in range(BOARD_SIZE):
+            line = f"{8 - row} "
+            for col in range(BOARD_SIZE):
+                piece = self._grid[row][col]
+                if piece:
+                    line += str(piece) + " "
+                else:
+                    line += ".  "
+            lines.append(line)
+        lines.append("  a  b  c  d  e  f  g  h")
+        return "\n".join(lines)
