@@ -86,3 +86,47 @@ class ChessAI:
             board_copy.move_piece(piece_copy.position, move)
 
             # Evaluate the position
+            value = self._minimax(board_copy, depth - 1, alpha, beta, False)
+
+            if value > best_value:
+                best_value = value
+                best_move = (piece.position, move)
+
+            alpha = max(alpha, value)
+
+        return best_move
+
+    def _minimax(self, board: Board, depth: int, alpha: float, beta: float, maximizing: bool) -> float:
+        """
+        Minimax algorithm with alpha-beta pruning.
+
+        Args:
+            board: The current board state
+            depth: Remaining search depth
+            alpha: Alpha value for pruning
+            beta: Beta value for pruning
+            maximizing: True if maximizing player, False if minimizing
+
+        Returns:
+            The evaluated score for this position
+        """
+        self._nodes_evaluated += 1
+
+        # Base case: depth reached or game over
+        if depth == 0:
+            return self._evaluate_board(board)
+
+        current_color = self._color if maximizing else self._color.opposite()
+
+        # Check for checkmate or stalemate
+        if board.is_checkmate(current_color):
+            return -20000 if maximizing else 20000
+        if board.is_stalemate(current_color):
+            return 0
+
+        all_moves = self._get_all_possible_moves(board, current_color)
+        if not all_moves:
+            return 0
+
+        if maximizing:
+            max_eval = -sys.maxsize
