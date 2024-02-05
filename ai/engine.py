@@ -130,3 +130,47 @@ class ChessAI:
 
         if maximizing:
             max_eval = -sys.maxsize
+            for piece, move in all_moves:
+                board_copy = board.clone()
+                piece_copy = board_copy.get_piece(*piece.position)
+                board_copy.move_piece(piece_copy.position, move)
+
+                eval_score = self._minimax(board_copy, depth - 1, alpha, beta, False)
+                max_eval = max(max_eval, eval_score)
+                alpha = max(alpha, eval_score)
+
+                if beta <= alpha:
+                    break  # Beta cutoff
+
+            return max_eval
+        else:
+            min_eval = sys.maxsize
+            for piece, move in all_moves:
+                board_copy = board.clone()
+                piece_copy = board_copy.get_piece(*piece.position)
+                board_copy.move_piece(piece_copy.position, move)
+
+                eval_score = self._minimax(board_copy, depth - 1, alpha, beta, True)
+                min_eval = min(min_eval, eval_score)
+                beta = min(beta, eval_score)
+
+                if beta <= alpha:
+                    break  # Alpha cutoff
+
+            return min_eval
+
+    def _evaluate_board(self, board: Board) -> float:
+        """
+        Evaluate the current board position.
+
+        Higher scores favor the AI, lower scores favor the opponent.
+
+        Args:
+            board: The board to evaluate
+
+        Returns:
+            The evaluation score
+        """
+        score = 0
+
+        # Evaluate all pieces
