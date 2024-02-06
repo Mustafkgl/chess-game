@@ -174,3 +174,47 @@ class ChessAI:
         score = 0
 
         # Evaluate all pieces
+        for piece in board.get_all_pieces():
+            piece_value = self._evaluate_piece(piece, board)
+
+            if piece.color == self._color:
+                score += piece_value
+            else:
+                score -= piece_value
+
+        return score
+
+    def _evaluate_piece(self, piece: Piece, board: Board) -> float:
+        """
+        Evaluate a single piece's value.
+
+        Args:
+            piece: The piece to evaluate
+            board: The current board state
+
+        Returns:
+            The piece's value
+        """
+        # Base material value
+        value = PIECE_VALUES[piece.piece_type]
+
+        # Add positional bonus
+        position_table = POSITION_TABLES[piece.piece_type]
+        row, col = piece.position
+
+        # Flip the position table for black pieces
+        if piece.color == PieceColor.BLACK:
+            row = 7 - row
+
+        position_index = row * 8 + col
+        value += position_table[position_index]
+
+        # Bonus for piece mobility (number of legal moves)
+        mobility_bonus = len(board.get_legal_moves(piece)) * 5
+        value += mobility_bonus
+
+        return value
+
+    def _get_all_possible_moves(self, board: Board, color: PieceColor) -> List[Tuple[Piece, Tuple[int, int]]]:
+        """
+        Get all possible legal moves for a color.
