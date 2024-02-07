@@ -218,3 +218,46 @@ class ChessAI:
     def _get_all_possible_moves(self, board: Board, color: PieceColor) -> List[Tuple[Piece, Tuple[int, int]]]:
         """
         Get all possible legal moves for a color.
+
+        Args:
+            board: The current board state
+            color: The color to get moves for
+
+        Returns:
+            List of (piece, move) tuples
+        """
+        moves = []
+        pieces = board.get_all_pieces(color)
+
+        for piece in pieces:
+            legal_moves = board.get_legal_moves(piece)
+            for move in legal_moves:
+                moves.append((piece, move))
+
+        return moves
+
+    def _get_random_move(self, board: Board) -> Optional[Tuple[Tuple[int, int], Tuple[int, int]]]:
+        """
+        Get a random legal move.
+
+        Args:
+            board: The current board state
+
+        Returns:
+            A random legal move, or None if no moves available
+        """
+        all_moves = self._get_all_possible_moves(board, self._color)
+        if not all_moves:
+            return None
+
+        piece, move = random.choice(all_moves)
+        return (piece.position, move)
+
+    def get_nodes_evaluated(self) -> int:
+        """
+        Get the number of nodes evaluated in the last search.
+
+        Returns:
+            The number of nodes evaluated
+        """
+        return self._nodes_evaluated
