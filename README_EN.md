@@ -129,3 +129,137 @@ pip3 install -r requirements.txt
 # Run the game
 python3 main.py
 ```
+
+## How to Play
+
+### Controls
+
+- **Left Click**: Select and move pieces
+- **R**: Restart the game
+- **F**: Flip board (switch player color)
+- **1**: Set AI difficulty to Easy
+- **2**: Set AI difficulty to Medium
+- **3**: Set AI difficulty to Hard
+- **Q or ESC**: Quit the game
+
+### Game Rules
+
+- **Standard Chess Rules**: The game follows all official chess rules
+- **Castling**: Move the king two squares toward a rook to castle (if conditions are met)
+- **En Passant**: Capture an opponent's pawn that has just moved two squares
+- **Pawn Promotion**: When a pawn reaches the opposite end, press Q/R/B/N to promote to Queen/Rook/Bishop/Knight
+
+### AI Difficulty Levels
+
+- **Easy (Depth 1)**: Makes simple moves, sometimes random - good for beginners
+- **Medium (Depth 2)**: Looks ahead 2 moves - moderate challenge
+- **Hard (Depth 3)**: Looks ahead 3 moves - challenging opponent
+
+## Architecture
+
+### Object-Oriented Design Principles
+
+This project is built with industry-standard **strict OOP principles** and **SOLID principles**:
+
+#### SOLID Principles
+
+1. **Single Responsibility Principle**:
+   - Each class has a single responsibility
+   - `Board`: Only manages board state
+   - `ChessAI`: Only makes AI decisions
+   - `ModernChessRenderer`: Only handles visualization
+   - `AnimationManager`: Only manages animations
+
+2. **Open/Closed Principle**:
+   - Classes are open for extension, closed for modification
+   - New piece types can be added by inheriting from `Piece` abstract base class
+   - No need to modify existing code
+
+3. **Liskov Substitution Principle**:
+   - All `Piece` subclasses can substitute each other
+   - `Board.get_piece()` can return any `Piece` derivative
+   - Polymorphism ensures each piece type uses the same interface
+
+4. **Interface Segregation Principle**:
+   - Abstract base classes only enforce necessary methods
+   - `Piece` only requires `get_valid_moves()` and `get_legal_moves()` methods
+   - No unnecessary method enforcement
+
+5. **Dependency Inversion Principle**:
+   - High-level modules don't depend on low-level modules
+   - `Game` class depends on `Piece` abstraction, not concrete `Pawn`, `Rook` classes
+   - Loose coupling achieved through dependency injection
+
+#### OOP Principles Implementation
+
+**1. Encapsulation**:
+```python
+class Piece:
+    def __init__(self, color, position, piece_type):
+        self._color = color          # Private attribute
+        self._position = position    # Private attribute
+        self._has_moved = False      # Private state
+        self._piece_type = piece_type
+
+    @property
+    def color(self):
+        """Controlled read access"""
+        return self._color
+
+    @property
+    def position(self):
+        """Position getter"""
+        return self._position
+
+    @position.setter
+    def position(self, value):
+        """Position setter - with has_moved tracking"""
+        if value != self._position and not self._has_moved:
+            self._has_moved = True
+        self._position = value
+```
+
+**2. Abstraction**:
+```python
+from abc import ABC, abstractmethod
+
+class Piece(ABC):
+    """Abstract base class - cannot be instantiated directly"""
+
+    @abstractmethod
+    def get_valid_moves(self, board) -> List[Tuple[int, int]]:
+        """MUST be overridden by subclasses"""
+        pass
+```
+
+**3. Inheritance**:
+```python
+# All piece classes inherit from Piece
+class Queen(Piece):
+    def get_valid_moves(self, board):
+        # Queen = Rook + Bishop moves
+        moves = []
+        moves.extend(self._get_rook_moves(board))
+        moves.extend(self._get_bishop_moves(board))
+        return moves
+```
+
+**4. Polymorphism**:
+```python
+# Same method exhibits different behaviors
+def get_all_legal_moves(board, color):
+    moves = []
+    for piece in board.get_pieces(color):
+        # Each piece type uses its own get_legal_moves() method
+        # Correct method called at runtime (dynamic dispatch)
+        moves.extend(piece.get_legal_moves(board))
+    return moves
+```
+
+**5. Composition**:
+```python
+class Game:
+    def __init__(self):
+        self._board = Board()              # HAS-A relationship
+        self._ai = ChessAI()               # HAS-A relationship
+        self._move_history = []            # HAS-A relationship
