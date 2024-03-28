@@ -263,3 +263,136 @@ class Game:
         self._board = Board()              # HAS-A relationship
         self._ai = ChessAI()               # HAS-A relationship
         self._move_history = []            # HAS-A relationship
+
+class ModernChessRenderer:
+    def __init__(self, screen):
+        self._anim_manager = AnimationManager()  # HAS-A relationship
+        self._button_manager = ButtonManager()   # HAS-A relationship
+```
+
+#### Design Patterns
+
+**1. Template Method Pattern**:
+```python
+class Piece(ABC):
+    def get_legal_moves(self, board):
+        """Template method - algorithm skeleton"""
+        valid_moves = self.get_valid_moves(board)  # Abstract method
+        legal_moves = [
+            move for move in valid_moves
+            if board._is_move_legal(self, move)    # Common validation
+        ]
+        return legal_moves
+```
+
+**2. Strategy Pattern**:
+```python
+class ChessAI:
+    def __init__(self, color, difficulty=Difficulty.MEDIUM):
+        self._difficulty = difficulty  # Strategy selection
+
+    def get_best_move(self, board):
+        if self._difficulty == Difficulty.EASY:
+            return self._get_random_move(board)  # Random strategy
+        else:
+            return self._minimax_move(board)     # Minimax strategy
+```
+
+**3. Facade Pattern**:
+```python
+class Game:
+    """Hides complex subsystems behind simple interface"""
+    def make_move(self, row, col, promotion_type=None):
+        # Coordinates Board, validation, AI systems
+        if self._game_state != GameState.PLAYING:
+            return False
+
+        if not self.selected_piece:
+            return False
+
+        # Complex internal logic behind simple API
+        success = self._board.move_piece(...)
+        if success:
+            self._update_game_state()
+            self._check_game_over()
+        return success
+```
+
+**4. Factory Pattern**:
+```python
+class Board:
+    def _create_piece(self, piece_type, color, position):
+        """Factory method - piece creation"""
+        if piece_type == PieceType.PAWN:
+            return Pawn(color, position)
+        elif piece_type == PieceType.ROOK:
+            return Rook(color, position)
+        # ... other piece types
+```
+
+**5. Observer Pattern (Implicit)**:
+```python
+class Game:
+    def _update_game_state(self):
+        """Related components update when state changes"""
+        if self._board.is_king_in_check(self.current_turn):
+            self._game_state = GameState.CHECK
+        # Renderer reads this state and updates UI
+```
+
+### UML Class Diagram
+
+```mermaid
+classDiagram
+    %% Abstract Base Class
+    class Piece {
+        <<abstract>>
+        -_color: PieceColor
+        -_position: Tuple[int, int]
+        -_has_moved: bool
+        -_piece_type: PieceType
+        +get_valid_moves(board)* List~Tuple~
+        +get_legal_moves(board) List~Tuple~
+        +color() PieceColor
+        +position() Tuple
+        +has_moved() bool
+    }
+
+    %% Concrete Pieces
+    class Pawn {
+        -_en_passant_vulnerable: bool
+        +get_valid_moves(board) List~Tuple~
+        -_can_move_forward(board, steps) bool
+        -_can_capture_diagonally(board) List~Tuple~
+        -_can_en_passant(board) List~Tuple~
+    }
+
+    class Rook {
+        +get_valid_moves(board) List~Tuple~
+        -_get_line_moves(board, directions) List~Tuple~
+    }
+
+    class Knight {
+        +get_valid_moves(board) List~Tuple~
+    }
+
+    class Bishop {
+        +get_valid_moves(board) List~Tuple~
+        -_get_diagonal_moves(board) List~Tuple~
+    }
+
+    class Queen {
+        +get_valid_moves(board) List~Tuple~
+        -_get_rook_moves(board) List~Tuple~
+        -_get_bishop_moves(board) List~Tuple~
+    }
+
+    class King {
+        +get_valid_moves(board) List~Tuple~
+        -_can_castle_kingside(board) bool
+        -_can_castle_queenside(board) bool
+    }
+
+    %% Board Management
+    class Board {
+        -_grid: List~List~
