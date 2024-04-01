@@ -529,3 +529,136 @@ classDiagram
     Piece <|-- Knight
     Piece <|-- Bishop
     Piece <|-- Queen
+    Piece <|-- King
+
+    %% Relationships - Composition (Strong ownership)
+    Game *-- Board
+    Game *-- ChessAI
+    ModernChessRenderer *-- AnimationManager
+    AnimationManager *-- ParticleSystem
+    ParticleSystem *-- Particle
+
+    %% Relationships - Aggregation (Weak ownership)
+    Board o-- Piece
+    Game o-- Piece
+
+    %% Relationships - Association
+    Game --> GameState
+    Game --> PieceColor
+    ChessAI --> Difficulty
+    Piece --> PieceColor
+    Piece --> PieceType
+    ChessAI ..> Board : uses
+    ModernChessRenderer ..> Game : uses
+    Board ..> Piece : manages
+
+    %% Relationships - Dependency
+    Pawn ..> Board : depends on
+    Rook ..> Board : depends on
+    Knight ..> Board : depends on
+    Bishop ..> Board : depends on
+    Queen ..> Board : depends on
+    King ..> Board : depends on
+```
+
+### UML Sequence Diagram - Game Flow
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Main as ChessGame
+    participant Game as Game
+    participant Board as Board
+    participant Piece as Piece
+    participant AI as ChessAI
+    participant Renderer as ModernChessRenderer
+    participant Anim as AnimationManager
+
+    Player->>Main: Click on piece (row, col)
+    Main->>Game: select_piece(row, col)
+    Game->>Board: get_piece(row, col)
+    Board-->>Game: Returns Piece object
+    Game->>Piece: get_legal_moves(board)
+    Piece->>Piece: get_valid_moves(board)
+    Piece->>Board: _is_move_legal(piece, move)
+    Board-->>Piece: Returns legal status
+    Piece-->>Game: Returns List[moves]
+    Game-->>Main: Returns True (piece selected)
+    Main->>Renderer: animate_piece_selection(pos)
+    Renderer->>Anim: animate_piece_scale(key, 1.0, 1.2)
+
+    Note over Player,Anim: Player selects destination
+
+    Player->>Main: Click on destination (row, col)
+    Main->>Game: make_move(row, col)
+    Game->>Board: move_piece(from_pos, to_pos)
+    Board->>Board: Validate move is legal
+    Board->>Board: Execute move (update grid)
+    Board->>Board: Check special moves (castling, en passant)
+    Board-->>Game: Returns True (success)
+    Game->>Game: _update_game_state()
+    Game->>Board: is_king_in_check(opponent_color)
+    Board-->>Game: Returns check status
+    Game->>Game: _switch_turn()
+    Game-->>Main: Returns True
+
+    Main->>Renderer: animate_move(from, to, is_capture)
+    Renderer->>Anim: animate_piece_move(key, start, end, 0.6s)
+
+    alt If capture occurred
+        Renderer->>Anim: emit_capture_effect(x, y)
+        Anim->>Anim: Create 30 particles with physics
+    end
+
+    Note over Main,Anim: Animation plays (0.6 seconds)
+
+    loop Every frame
+        Main->>Renderer: update(dt)
+        Renderer->>Anim: update(dt)
+        Anim->>Anim: Update particle physics
+        Anim->>Anim: Update piece positions
+        Main->>Renderer: render(game, mouse_pos)
+        Renderer->>Renderer: Draw board, pieces, UI
+    end
+
+    Note over AI: AI's turn begins
+
+    Main->>Game: is_ai_turn()
+    Game-->>Main: True
+    Main->>Game: make_ai_move()
+    Game->>AI: get_best_move(board)
+    AI->>AI: _minimax(board, depth, alpha, beta, True)
+
+    loop Recursive tree search
+        AI->>Board: Generate all legal moves
+        AI->>AI: Evaluate positions
+        AI->>AI: Alpha-Beta pruning
+    end
+
+    AI-->>Game: Returns (best_from, best_to)
+    Game->>Board: move_piece(best_from, best_to)
+    Board-->>Game: Success
+    Game->>Game: _update_game_state()
+    Game-->>Main: Returns (from_pos, to_pos)
+
+    Main->>Renderer: animate_move(from, to, is_capture)
+    Renderer->>Anim: animate_piece_move(...)
+
+    alt If game over (checkmate/stalemate)
+        Game->>Board: is_checkmate(color)
+        Board-->>Game: True
+        Game->>Game: Set game_state = CHECKMATE
+        Main->>Renderer: draw_game_over_overlay(game)
+    end
+```
+
+### Class Relationship Types
+
+**1. Inheritance - "IS-A"**:
+- `Pawn IS-A Piece`
+- `Queen IS-A Piece`
+- All concrete piece classes inherit from `Piece` abstract class
+
+**2. Composition - "HAS-A" (Strong)**:
+- `Game HAS-A Board` (Board deleted if Game is deleted)
+- `Game HAS-A ChessAI` (Strong ownership)
