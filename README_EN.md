@@ -662,3 +662,135 @@ sequenceDiagram
 **2. Composition - "HAS-A" (Strong)**:
 - `Game HAS-A Board` (Board deleted if Game is deleted)
 - `Game HAS-A ChessAI` (Strong ownership)
+- `ModernChessRenderer HAS-A AnimationManager`
+
+**3. Aggregation - "HAS-A" (Weak)**:
+- `Board HAS-A Piece[]` (Pieces can exist independently of Board)
+- Pieces can exist independently from Board
+
+**4. Association**:
+- `Game` → `GameState` (Game has a state)
+- `ChessAI` → `Difficulty` (AI has a difficulty level)
+
+**5. Dependency**:
+- `ChessAI` depends on `Board` (AI affected if Board changes)
+- `ModernChessRenderer` depends on `Game` (Needs game state to render)
+
+### Architecture Layers
+
+```
+┌─────────────────────────────────────────────────┐
+│         Presentation Layer (UI)                  │
+│  - ModernChessRenderer                           │
+│  - AnimationManager, ParticleSystem              │
+│  - Event handling (ChessGame main loop)          │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Application Layer (Logic)                │
+│  - Game (Orchestration & Flow Control)           │
+│  - ChessAI (Decision Making)                     │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Domain Layer (Core Business Logic)       │
+│  - Board (State Management & Validation)         │
+│  - Piece (Abstract), Pawn, Rook, etc.            │
+│  - Move validation, Check detection              │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Infrastructure Layer                     │
+│  - Constants (PieceType, PieceColor, etc.)       │
+│  - Configuration values                          │
+│  - Utility functions                             │
+└─────────────────────────────────────────────────┘
+```
+
+**Layer Principles**:
+- Higher layers can depend on lower layers
+- Lower layers don't know about upper layers (Dependency Inversion)
+- Each layer focuses on its own responsibility (Separation of Concerns)
+
+### AI Implementation
+
+The AI uses the **Minimax algorithm with Alpha-Beta pruning**:
+
+- **Minimax**: Explores the game tree to find optimal moves
+- **Alpha-Beta Pruning**: Optimizes search by pruning branches that won't affect the final decision
+- **Evaluation Function**: Considers material advantage and positional play using piece-square tables
+
+## Optional: Adding Piece Images
+
+By default, the game renders pieces using **professional custom-drawn shapes** (pygame.draw shapes for each piece type). If you prefer, you can use custom PNG images instead:
+
+1. Create a folder named `assets` in the project root (already exists)
+2. Add PNG images for each piece with the following names:
+   - `white_pawn.png`, `white_rook.png`, `white_knight.png`, etc.
+   - `black_pawn.png`, `black_rook.png`, `black_knight.png`, etc.
+3. Recommended image size: 70x70 pixels (will be auto-scaled to fit)
+
+The game will automatically detect and use these images if they exist.
+
+## Cross-Platform Compatibility
+
+The code is designed to be cross-platform:
+
+- Uses `os.path.join()` for file paths
+- Pygame handles platform-specific differences
+- No platform-specific dependencies
+
+## Development
+
+### Running Tests
+
+To extend the game with tests, you can add a `tests/` directory:
+
+```bash
+pytest tests/
+```
+
+### Code Style
+
+The project follows PEP 8 conventions. To check code style:
+
+```bash
+pip install flake8
+flake8 .
+```
+
+## Troubleshooting
+
+### Issue: Pygame window doesn't appear on Fedora
+
+Try installing SDL dependencies:
+```bash
+sudo dnf install SDL2 SDL2_image SDL2_mixer SDL2_ttf
+```
+
+### Issue: "No module named pygame"
+
+Make sure your virtual environment is activated and pygame is installed:
+```bash
+source venv/bin/activate
+pip install pygame
+```
+
+### Issue: Game runs slowly
+
+Try reducing the AI difficulty level (press 1 for Easy mode).
+
+## License
+
+This project is provided as-is for educational and personal use.
+
+## Credits
+
+Built with:
+- **Python 3**: Programming language
+- **Pygame**: Graphics and input handling
+- **Minimax Algorithm**: Classic AI algorithm for game playing
+
+---
+
+Enjoy playing chess! 🎮♟️
