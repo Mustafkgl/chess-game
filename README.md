@@ -171,3 +171,176 @@ python3 main.py
 ## Mimari
 
 ### Nesne Yönelimli Tasarım Prensipleri
+
+Bu proje, endüstri standartlarında **katı OOP prensipleri** ve **SOLID ilkeleri** ile geliştirilmiştir:
+
+#### SOLID Prensipleri
+
+1. **Single Responsibility Principle (Tek Sorumluluk)**:
+   - Her sınıf tek bir sorumluluğa sahiptir
+   - `Board`: Sadece tahta durumunu yönetir
+   - `ChessAI`: Sadece yapay zeka kararlarını verir
+   - `ModernChessRenderer`: Sadece görselleştirme yapar
+   - `AnimationManager`: Sadece animasyonları yönetir
+
+2. **Open/Closed Principle (Açık/Kapalı)**:
+   - Sınıflar genişletmeye açık, değişikliğe kapalı
+   - Yeni taş tipleri eklemek için `Piece` abstract base class'ından türetme yeterli
+   - Mevcut kodu değiştirmeye gerek yok
+
+3. **Liskov Substitution Principle (Liskov Yerine Geçme)**:
+   - Tüm `Piece` alt sınıfları birbirlerinin yerine kullanılabilir
+   - `Board.get_piece()` herhangi bir `Piece` türevini döndürebilir
+   - Polimorfizm sayesinde her taş tipi aynı interface'i kullanır
+
+4. **Interface Segregation Principle (Arayüz Ayrımı)**:
+   - Abstract base class'lar sadece gerekli metodları zorlar
+   - `Piece` sadece `get_valid_moves()` ve `get_legal_moves()` metodlarını gerektirir
+   - Gereksiz metod dayatması yok
+
+5. **Dependency Inversion Principle (Bağımlılık Tersine Çevirme)**:
+   - Üst seviye modüller alt seviye modüllere bağımlı değil
+   - `Game` sınıfı somut `Pawn`, `Rook` sınıflarına değil, `Piece` abstraction'ına bağımlı
+   - Dependency injection ile loose coupling sağlanmış
+
+#### OOP İlkeleri Uygulamaları
+
+**1. Encapsulation (Kapsülleme)**:
+```python
+class Piece:
+    def __init__(self, color, position, piece_type):
+        self._color = color          # Private attribute
+        self._position = position    # Private attribute
+        self._has_moved = False      # Private state
+        self._piece_type = piece_type
+
+    @property
+    def color(self):
+        """Kontrollü okuma erişimi"""
+        return self._color
+
+    @property
+    def position(self):
+        """Position getter"""
+        return self._position
+
+    @position.setter
+    def position(self, value):
+        """Position setter - has_moved tracking ile"""
+        if value != self._position and not self._has_moved:
+            self._has_moved = True
+        self._position = value
+```
+
+**2. Abstraction (Soyutlama)**:
+```python
+from abc import ABC, abstractmethod
+
+class Piece(ABC):
+    """Soyut temel sınıf - doğrudan instantiate edilemez"""
+
+    @abstractmethod
+    def get_valid_moves(self, board) -> List[Tuple[int, int]]:
+        """Alt sınıflar tarafından override edilmesi ZORUNLU"""
+        pass
+```
+
+**3. Inheritance (Kalıtım)**:
+```python
+# Tüm taş sınıfları Piece'den türer
+class Queen(Piece):
+    def get_valid_moves(self, board):
+        # Vezir = Kale + Fil hareketleri
+        moves = []
+        moves.extend(self._get_rook_moves(board))
+        moves.extend(self._get_bishop_moves(board))
+        return moves
+```
+
+**4. Polymorphism (Çok Biçimlilik)**:
+```python
+# Aynı metod farklı davranışlar sergiler
+def get_all_legal_moves(board, color):
+    moves = []
+    for piece in board.get_pieces(color):
+        # Her piece tipi kendi get_legal_moves() metodunu kullanır
+        # Runtime'da doğru metod çağrılır (dynamic dispatch)
+        moves.extend(piece.get_legal_moves(board))
+    return moves
+```
+
+**5. Composition (Bileşim)**:
+```python
+class Game:
+    def __init__(self):
+        self._board = Board()              # HAS-A ilişkisi
+        self._ai = ChessAI()               # HAS-A ilişkisi
+        self._move_history = []            # HAS-A ilişkisi
+
+class ModernChessRenderer:
+    def __init__(self, screen):
+        self._anim_manager = AnimationManager()  # HAS-A ilişkisi
+        self._button_manager = ButtonManager()   # HAS-A ilişkisi
+```
+
+#### Design Patterns (Tasarım Desenleri)
+
+**1. Template Method Pattern**:
+```python
+class Piece(ABC):
+    def get_legal_moves(self, board):
+        """Template method - algoritma iskeleti"""
+        valid_moves = self.get_valid_moves(board)  # Abstract metod
+        legal_moves = [
+            move for move in valid_moves
+            if board._is_move_legal(self, move)    # Ortak doğrulama
+        ]
+        return legal_moves
+```
+
+**2. Strategy Pattern**:
+```python
+class ChessAI:
+    def __init__(self, color, difficulty=Difficulty.MEDIUM):
+        self._difficulty = difficulty  # Strateji seçimi
+
+    def get_best_move(self, board):
+        if self._difficulty == Difficulty.EASY:
+            return self._get_random_move(board)  # Rastgele strateji
+        else:
+            return self._minimax_move(board)     # Minimax strateji
+```
+
+**3. Facade Pattern**:
+```python
+class Game:
+    """Karmaşık alt sistemleri basit interface arkasına gizler"""
+    def make_move(self, row, col, promotion_type=None):
+        # Board, validation, AI gibi sistemleri koordine eder
+        if self._game_state != GameState.PLAYING:
+            return False
+
+        if not self.selected_piece:
+            return False
+
+        # Karmaşık iç mantık basit API arkasında
+        success = self._board.move_piece(...)
+        if success:
+            self._update_game_state()
+            self._check_game_over()
+        return success
+```
+
+**4. Factory Pattern**:
+```python
+class Board:
+    def _create_piece(self, piece_type, color, position):
+        """Factory method - piece oluşturma"""
+        if piece_type == PieceType.PAWN:
+            return Pawn(color, position)
+        elif piece_type == PieceType.ROOK:
+            return Rook(color, position)
+        # ... diğer piece tipleri
+```
+
+**5. Observer Pattern (Implicit)**:
