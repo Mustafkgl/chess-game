@@ -344,3 +344,177 @@ class Board:
 ```
 
 **5. Observer Pattern (Implicit)**:
+```python
+class Game:
+    def _update_game_state(self):
+        """State değiştiğinde ilgili bileşenler güncellenir"""
+        if self._board.is_king_in_check(self.current_turn):
+            self._game_state = GameState.CHECK
+        # Renderer bu state'i okur ve UI'ı günceller
+```
+
+### UML Sınıf Diyagramı
+
+```mermaid
+classDiagram
+    %% Abstract Base Class
+    class Piece {
+        <<abstract>>
+        -_color: PieceColor
+        -_position: Tuple[int, int]
+        -_has_moved: bool
+        -_piece_type: PieceType
+        +get_valid_moves(board)* List~Tuple~
+        +get_legal_moves(board) List~Tuple~
+        +color() PieceColor
+        +position() Tuple
+        +has_moved() bool
+    }
+
+    %% Concrete Pieces
+    class Pawn {
+        -_en_passant_vulnerable: bool
+        +get_valid_moves(board) List~Tuple~
+        -_can_move_forward(board, steps) bool
+        -_can_capture_diagonally(board) List~Tuple~
+        -_can_en_passant(board) List~Tuple~
+    }
+
+    class Rook {
+        +get_valid_moves(board) List~Tuple~
+        -_get_line_moves(board, directions) List~Tuple~
+    }
+
+    class Knight {
+        +get_valid_moves(board) List~Tuple~
+    }
+
+    class Bishop {
+        +get_valid_moves(board) List~Tuple~
+        -_get_diagonal_moves(board) List~Tuple~
+    }
+
+    class Queen {
+        +get_valid_moves(board) List~Tuple~
+        -_get_rook_moves(board) List~Tuple~
+        -_get_bishop_moves(board) List~Tuple~
+    }
+
+    class King {
+        +get_valid_moves(board) List~Tuple~
+        -_can_castle_kingside(board) bool
+        -_can_castle_queenside(board) bool
+    }
+
+    %% Board Management
+    class Board {
+        -_grid: List~List~
+        -_captured_pieces: List~Piece~
+        -_last_move: Tuple
+        +get_piece(row, col) Piece
+        +set_piece(row, col, piece)
+        +move_piece(from_pos, to_pos) bool
+        +get_all_pieces(color) List~Piece~
+        +is_king_in_check(color) bool
+        +is_checkmate(color) bool
+        +is_stalemate(color) bool
+        -_is_square_under_attack(pos, color) bool
+        -_is_move_legal(piece, target) bool
+        -_find_king(color) Tuple
+    }
+
+    %% Game Logic
+    class Game {
+        -_board: Board
+        -_ai: ChessAI
+        -_current_turn: PieceColor
+        -_game_state: GameState
+        -_selected_piece: Piece
+        -_valid_moves: List~Tuple~
+        -_player_color: PieceColor
+        -_move_history: List
+        +select_piece(row, col) bool
+        +make_move(row, col) bool
+        +make_ai_move() Tuple
+        +is_game_over() bool
+        +reset()
+        -_update_game_state()
+        -_switch_turn()
+    }
+
+    %% AI Engine
+    class ChessAI {
+        -_color: PieceColor
+        -_difficulty: Difficulty
+        -_nodes_evaluated: int
+        +get_best_move(board) Tuple
+        -_minimax(board, depth, alpha, beta, maximizing) int
+        -_evaluate_board(board) int
+        -_get_piece_value(piece) int
+        -_get_position_value(piece) int
+        -_get_mobility_bonus(board, color) int
+    }
+
+    %% Rendering System
+    class ModernChessRenderer {
+        -_screen: Surface
+        -_anim_manager: AnimationManager
+        -_button_manager: ButtonManager
+        -_colors: dict
+        +render(game, mouse_pos)
+        +animate_move(from_pos, to_pos, is_capture)
+        +update(dt)
+        -_draw_board()
+        -_draw_pieces(game)
+        -_draw_captured_pieces(game)
+        -_draw_ui_buttons()
+        -_draw_piece_modern_fallback(piece, x, y)
+    }
+
+    %% Animation System
+    class AnimationManager {
+        -piece_animations: dict
+        -scale_animations: dict
+        -particle_system: ParticleSystem
+        +animate_piece_move(key, start, end, duration)
+        +animate_piece_scale(key, start_scale, end_scale)
+        +emit_capture_effect(x, y)
+        +update(dt)
+        +is_animating() bool
+    }
+
+    class ParticleSystem {
+        -particles: List~Particle~
+        +emit_burst(x, y, count, color)
+        +emit_trail(x, y, count, color)
+        +update(dt)
+        +render(surface)
+    }
+
+    class Particle {
+        +x: float
+        +y: float
+        +vx: float
+        +vy: float
+        +lifetime: float
+        +color: Tuple
+        +size: float
+        +update(dt)
+        +is_alive() bool
+    }
+
+    %% Enums
+    class PieceColor {
+        <<enumeration>>
+        WHITE
+        BLACK
+        +opposite() PieceColor
+    }
+
+    class PieceType {
+        <<enumeration>>
+        PAWN
+        ROOK
+        KNIGHT
+        BISHOP
+        QUEEN
