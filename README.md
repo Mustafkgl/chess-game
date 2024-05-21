@@ -690,3 +690,176 @@ sequenceDiagram
 - `ModernChessRenderer` depends on `Game` (Render için game state gerekli)
 
 ### Mimari Katmanları
+
+```
+┌─────────────────────────────────────────────────┐
+│         Presentation Layer (UI)                  │
+│  - ModernChessRenderer                           │
+│  - AnimationManager, ParticleSystem              │
+│  - Event handling (ChessGame main loop)          │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Application Layer (Logic)                │
+│  - Game (Orchestration & Flow Control)           │
+│  - ChessAI (Decision Making)                     │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Domain Layer (Core Business Logic)       │
+│  - Board (State Management & Validation)         │
+│  - Piece (Abstract), Pawn, Rook, etc.            │
+│  - Move validation, Check detection              │
+└─────────────────┬───────────────────────────────┘
+                  │ uses
+┌─────────────────▼───────────────────────────────┐
+│         Infrastructure Layer                     │
+│  - Constants (PieceType, PieceColor, etc.)       │
+│  - Configuration values                          │
+│  - Utility functions                             │
+└─────────────────────────────────────────────────┘
+```
+
+**Katman İlkeleri**:
+- Üst katmanlar alt katmanlara bağımlı olabilir
+- Alt katmanlar üst katmanları bilmez (Dependency Inversion)
+- Her katman kendi sorumluluğuna odaklanır (Separation of Concerns)
+
+### Yapay Zeka Uygulaması
+
+Yapay zeka **Alpha-Beta budamalı Minimax algoritması** kullanır:
+
+- **Minimax**: Optimal hamleleri bulmak için oyun ağacını keşfeder
+- **Alpha-Beta Budama**: Nihai kararı etkilemeyecek dalları budayarak aramayı optimize eder
+- **Değerlendirme Fonksiyonu**: Taş-kare tabloları kullanarak materyal avantajını ve pozisyonel oyunu dikkate alır
+
+### Kod Yapısı Özellikleri
+
+#### Soyutlama ve Polimorfizm
+
+```python
+# Her taş tipi get_valid_moves() metodunu farklı şekilde uygular
+class Pawn(Piece):
+    def get_valid_moves(self, board):
+        # Piyon'a özgü hareket mantığı
+        pass
+
+class Knight(Piece):
+    def get_valid_moves(self, board):
+        # At'a özgü hareket mantığı (L şeklinde)
+        pass
+```
+
+#### Kapsülleme
+
+```python
+class Piece:
+    def __init__(self, color, position, piece_type):
+        self._color = color          # Private özellik
+        self._position = position    # Private özellik
+        self._has_moved = False      # Private durum
+
+    @property
+    def color(self):
+        return self._color  # Kontrollü erişim
+```
+
+#### Bağımlılık Yönetimi
+
+```python
+# TYPE_CHECKING ile döngüsel import'ları önleme
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .board import Board
+```
+
+## Detaylı Özellikler
+
+### 1. Eksiksiz Satranç Kuralları
+
+#### Özel Hamleler
+
+- **Rok Atma (Castling)**:
+  - Kısa rok (sağ taraf)
+  - Uzun rok (sol taraf)
+  - Şah şakta değilse, geçtiği kareler tehdit altında değilse ve şah ile kale hareket etmemişse mümkündür
+
+- **Geçerken Alma (En Passant)**:
+  - Bir piyon iki kare ilerlediğinde, yan taraftaki rakip piyon bir sonraki hamlede onu yakalayabilir
+  - Otomatik olarak algılanır ve yasal hamleler arasında gösterilir
+
+- **Piyon Terfisi**:
+  - Piyon karşı tarafa ulaştığında terfi seçeneği sunulur
+  - Q (Vezir), R (Kale), B (Fil), N (At) tuşlarıyla seçim yapılır
+  - Varsayılan olarak Vezir seçilir (Yapay zeka her zaman Vezir seçer)
+
+#### Oyun Sonu Koşulları
+
+- **Şah Mat**: Şah tehdit altında ve kaçış yok
+- **Pat**: Şah tehdit altında değil ama yasal hamle yok
+- **Otomatik algılama**: Her hamlede kontrol edilir
+
+### 2. Yapay Zeka Sistemi
+
+#### Minimax Algoritması
+
+```python
+def _minimax(self, board, depth, alpha, beta, maximizing):
+    # Temel durum: derinlik sıfır veya oyun bitti
+    if depth == 0:
+        return self._evaluate_board(board)
+
+    # Rekursif arama ile en iyi hamleyi bul
+    # Alpha-beta budama ile %50-70 düğüm azaltma
+```
+
+#### Değerlendirme Fonksiyonu
+
+1. **Materyal Değeri**:
+   - Piyon: 100
+   - At: 320
+   - Fil: 330
+   - Kale: 500
+   - Vezir: 900
+   - Şah: 20000
+
+2. **Pozisyonel Bonuslar**:
+   - Her taş tipi için özel pozisyon tabloları
+   - Merkez kontrolü ödüllendirilir
+   - Gelişmiş taşlar bonus alır
+
+3. **Hareketlilik Bonusu**:
+   - Daha fazla yasal hamle = daha iyi pozisyon
+   - Taş başına hareket sayısı * 5 puan
+
+### 3. Kullanıcı Arayüzü
+
+#### Görsel Geri Bildirim
+
+- **Tahta**: Profesyonel gradyan arka plan ile klasik açık/koyu kare deseni
+- **Özel Taş Şekilleri**: Her taş tipi için pygame.draw ile çizilmiş profesyonel şekiller
+- **Kaybedilen Taşlar Paneli**: Sağ tarafta 200px genişliğinde panel, tüm yakalanan taşları gösterir
+- **Seçili Taş**: Sarı yarı saydam vurgulama ve ölçeklendirme animasyonu
+- **Yasal Hamleler**: Yeşil dairesel göstergeler ve hover efektleri
+- **Şah**: Kırmızı yarı saydam vurgulama
+- **Koordinatlar**: Tahta kenarlarında satır numaraları ve sütun harfleri
+- **Sinematik Animasyonlar**: Easing fonksiyonları ile yumuşak hamle animasyonları (0.6s)
+- **Partikül Efektleri**: Taş yakalandığında patlama efektleri
+
+#### Durum Çubuğu
+
+- Mevcut sıra (Beyaz/Siyah)
+- Oyun durumu (Şah, Şah Mat, Pat)
+- Hamle sayacı
+- Yapay zeka zorluk seviyesi
+- Oyuncu rengi
+
+#### Oyun Sonu Ekranı
+
+- Yarı saydam overlay
+- Kazanan/beraberlik mesajı
+- Yeniden başlatma talimatları
+
+## Opsiyonel: Taş Görsellerini Ekleme
+
+Oyun varsayılan olarak **profesyonel pygame.draw şekilleri** ile çalışır (her taş tipi için özel çizilmiş şekiller). İsterseniz bunların yerine PNG görselleri de kullanabilirsiniz:
