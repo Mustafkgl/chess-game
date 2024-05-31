@@ -863,3 +863,178 @@ def _minimax(self, board, depth, alpha, beta, maximizing):
 ## Opsiyonel: Taş Görsellerini Ekleme
 
 Oyun varsayılan olarak **profesyonel pygame.draw şekilleri** ile çalışır (her taş tipi için özel çizilmiş şekiller). İsterseniz bunların yerine PNG görselleri de kullanabilirsiniz:
+
+1. Satranç taş görsellerini indirin (örn. Wikimedia Commons'tan)
+2. `assets/` klasörüne şu isimlerle yerleştirin:
+   - `white_pawn.png`, `white_rook.png`, `white_knight.png`, `white_bishop.png`, `white_queen.png`, `white_king.png`
+   - `black_pawn.png`, `black_rook.png`, `black_knight.png`, `black_bishop.png`, `black_queen.png`, `black_king.png`
+3. Oyun otomatik olarak algılar ve kullanır!
+
+### Görsel Kaynakları
+
+- **Wikimedia Commons**: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+- **OpenGameArt.org**: https://opengameart.org/
+- **itch.io**: https://itch.io/game-assets/free
+
+### Görsel Özellikleri
+
+- **Format**: Şeffaflıklı PNG (önerilen)
+- **Boyut**: Herhangi bir boyut (otomatik olarak 70x70 piksel'e ölçeklenir)
+- **Önerilen Boyut**: En iyi kalite için 70x70 veya 128x128 piksel
+- **Stil**: Tercih ettiğiniz herhangi bir stil (klasik, modern, minimalist, vb.)
+
+Detaylar için `assets/README.md` dosyasına bakın.
+
+## Çapraz Platform Uyumluluğu
+
+Kod çapraz platform olacak şekilde tasarlanmıştır:
+
+- Dosya yolları için `os.path.join()` kullanır
+- Pygame platforma özgü farkları halleder
+- Platforma özgü bağımlılık yok
+
+## Geliştirme
+
+### Test Çalıştırma
+
+Oyunu testlerle genişletmek için `tests/` dizini ekleyebilirsiniz:
+
+```bash
+pytest tests/
+```
+
+### Kod Stili
+
+Proje PEP 8 konvansiyonlarını takip eder. Kod stilini kontrol etmek için:
+
+```bash
+pip install flake8
+flake8 .
+```
+
+### Kod Organizasyonu
+
+```
+models/     → Oyun mantığı (taş kuralları, tahta, hamle doğrulama)
+ai/         → Yapay zeka motoru (Minimax, değerlendirme)
+ui/         → Görselleştirme (Pygame render)
+utils/      → Sabitler, enum'lar, yardımcı fonksiyonlar
+```
+
+## Sorun Giderme
+
+### Sorun: Fedora'da Pygame penceresi görünmüyor
+
+SDL bağımlılıklarını yüklemeyi deneyin:
+```bash
+sudo dnf install SDL2 SDL2_image SDL2_mixer SDL2_ttf
+```
+
+### Sorun: "No module named pygame" hatası
+
+Sanal ortamınızın etkin olduğundan ve pygame'in yüklü olduğundan emin olun:
+```bash
+source venv/bin/activate
+pip install pygame
+```
+
+### Sorun: Oyun yavaş çalışıyor
+
+Yapay zeka zorluk seviyesini azaltmayı deneyin (Kolay modu için 1'e basın).
+
+### Sorun: "Permission denied" hatası (Linux)
+
+Setup script'ine çalıştırma izni verin:
+```bash
+chmod +x setup.sh
+```
+
+## Performans Özellikleri
+
+### Yapay Zeka Performansı
+
+- **Kolay (Derinlik 1)**: ~100-500 düğüm, <0.1 saniye
+- **Orta (Derinlik 2)**: ~1,000-5,000 düğüm, ~0.2-0.5 saniye
+- **Zor (Derinlik 3)**: ~10,000-50,000 düğüm, ~1-3 saniye
+
+Alpha-Beta budama ortalama %50-70 düğüm azaltma sağlar.
+
+### Bellek Kullanımı
+
+- Temel oyun: ~10-20 MB RAM
+- Yapay zeka araması: Derinlik başına ~5-10 MB ek
+
+## Teknik Detaylar
+
+### Dosya Açıklamaları
+
+| Dosya | Satır Sayısı | Amaç |
+|-------|-------------|------|
+| `models/piece.py` | ~130 | Soyut temel sınıf |
+| `models/pieces.py` | ~240 | 6 taş uygulaması |
+| `models/board.py` | ~370 | Tahta mantığı |
+| `models/game.py` | ~250 | Oyun akışı |
+| `ai/engine.py` | ~220 | Yapay zeka motoru |
+| `ui/renderer.py` | ~280 | Temel renderer |
+| `ui/advanced_renderer.py` | ~650 | Modern renderer (özel şekiller, UI) |
+| `ui/animations.py` | ~400 | Animasyon sistemi |
+| `utils/constants.py` | ~150 | Yapılandırma |
+| `main.py` | ~300 | Ana döngü ve kontroller |
+
+**Toplam**: ~3,000+ satır Python kodu
+
+### Kullanılan Tasarım Desenleri
+
+1. **Abstract Factory**: Taş oluşturma (`_create_piece` metodu)
+2. **Template Method**: `Piece.get_valid_moves()` soyut metodu
+3. **Strategy**: Farklı zorluk seviyeleri için değiştirilebilir yapay zeka stratejisi
+4. **Observer**: Oyun durumu değişikliklerinde UI güncelleme
+5. **Singleton**: Global sabitler (utils/constants.py)
+
+---
+
+## Başlangıç
+
+**Hızlı başlatma**:
+
+```bash
+cd /home/fedora/satranc_proje
+./setup.sh
+source venv/bin/activate
+python3 main.py
+```
+
+**Oyunun tadını çıkarın!** ♟️🎮
+
+---
+
+## Sıkça Sorulan Sorular
+
+### Yapay zeka nasıl çalışıyor?
+
+Yapay zeka, her olası hamlenin gelecekteki sonuçlarını değerlendiren Minimax algoritmasını kullanır. Alpha-Beta budama, incelenmesi gereken pozisyon sayısını önemli ölçüde azaltır.
+
+### Neden piyon otomatik Vezir'e terfi etti?
+
+Klavyede bir tuşa basmadıysanız, varsayılan olarak Vezir seçilir. Farklı bir taş seçmek için Q/R/B/N tuşlarına basın.
+
+### Oyun kasılıyor veya donuyor mu?
+
+Zor seviyede yapay zeka düşünürken kısa bir gecikme normaldir (1-3 saniye). Daha hızlı oyun için Kolay veya Orta seviyeyi deneyin.
+
+### Kendi renkleriyle oynayabilir miyim?
+
+Evet! F tuşuna basarak tahtayı çevirebilir ve renklerinizi değiştirebilirsiniz.
+
+### Hareketimi geri alabilir miyim?
+
+Şu anda hayır, ancak bu gelecekteki bir geliştirme olarak eklenebilir.
+
+---
+
+**Satranç keyfinize bakın!** 🇹🇷 ♟️
+
+<!-- updated 32 -->
+<!-- updated 33 -->
+<!-- updated 32 -->
+<!-- updated 33 -->
