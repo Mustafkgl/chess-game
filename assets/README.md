@@ -18,3 +18,13 @@ The game will look for the following PNG files in this directory:
 - `black_pawn.png`
 - `black_rook.png`
 - `black_knight.png`
+- `black_bishop.png`
+- `black_queen.png`
+- `black_king.png`
+
+## Image Specifications
+
+- **Format**: PNG with transparency (recommended)
+- **Size**: Any size (will be auto-scaled to 70x70 pixels)
+- **Recommended Size**: 70x70 or 128x128 pixels for best quality
+- **Style**: Use any style you prefer (classic, modern, minimalist, etc.)
