@@ -28,3 +28,12 @@ The game will look for the following PNG files in this directory:
 - **Size**: Any size (will be auto-scaled to 70x70 pixels)
 - **Recommended Size**: 70x70 or 128x128 pixels for best quality
 - **Style**: Use any style you prefer (classic, modern, minimalist, etc.)
+
+## Where to Get Images
+
+You can:
+1. Create your own images
+2. Download free chess piece sets from:
+   - [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces)
+   - [OpenGameArt.org](https://opengameart.org/)
+   - [itch.io](https://itch.io/game-assets/free)
