@@ -37,3 +37,14 @@ You can:
    - [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces)
    - [OpenGameArt.org](https://opengameart.org/)
    - [itch.io](https://itch.io/game-assets/free)
+
+3. Convert SVG to PNG using tools like:
+   - Inkscape
+   - GIMP
+   - Online converters
+
+## Fallback Rendering
+
+If images are not found, the game will automatically render pieces using simple shapes and text labels. This is functional but less visually appealing.
+
+## Example
