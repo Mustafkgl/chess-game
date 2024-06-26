@@ -48,3 +48,13 @@ You can:
 If images are not found, the game will automatically render pieces using simple shapes and text labels. This is functional but less visually appealing.
 
 ## Example
+
+To use Wikimedia Commons chess pieces:
+
+1. Visit: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+2. Download SVG files for each piece
+3. Convert to PNG (70x70 or larger)
+4. Rename to match the filenames above
+5. Place in this directory
+
+The game will automatically detect and use them on next run!
