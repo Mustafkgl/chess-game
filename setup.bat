@@ -16,3 +16,12 @@ if errorlevel 1 (
 )
 
 echo Python version:
+python --version
+echo.
+
+REM Create virtual environment
+echo Creating virtual environment...
+python -m venv venv
+
+REM Activate virtual environment
+echo Activating virtual environment...
