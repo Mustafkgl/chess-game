@@ -34,3 +34,12 @@ python -m pip install --upgrade pip
 REM Install requirements
 echo Installing dependencies...
 pip install -r requirements.txt
+
+echo.
+echo =========================================
+echo Setup complete!
+echo =========================================
+echo.
+echo To run the game:
+echo   1. Activate the virtual environment:
+echo      venv\Scripts\activate
