@@ -43,3 +43,12 @@ echo.
 echo To run the game:
 echo   1. Activate the virtual environment:
 echo      venv\Scripts\activate
+echo.
+echo   2. Run the game:
+echo      python main.py
+echo.
+echo To deactivate the virtual environment:
+echo      deactivate
+echo.
+echo =========================================
+pause
