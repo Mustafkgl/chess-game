@@ -1039,3 +1039,4 @@ Evet! F tuşuna basarak tahtayı çevirebilir ve renklerinizi değiştirebilirsi
 <!-- updated 32 -->
 <!-- updated 33 -->
 <!-- updated 115 -->
+<!-- updated 116 -->
